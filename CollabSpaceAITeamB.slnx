@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CollabSpaceAI.API/CollabSpaceAI.API.csproj" />
+  <Project Path="CollabSpaceAI.Application/CollabSpaceAI.Application.csproj" />
+  <Project Path="CollabSpaceAI.Domain/CollabSpaceAI.Domain.csproj" />
+  <Project Path="CollabSpaceAI.Infrastructure/CollabSpaceAI.Infrastructure.csproj" />
+</Solution>
