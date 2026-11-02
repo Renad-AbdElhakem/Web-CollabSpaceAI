@@ -15,4 +15,9 @@
     <ProjectReference Include="..\CollabSpaceAI.Infrastructure\CollabSpaceAI.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Hubs\" />
+    <Folder Include="Middlewares\" />
+  </ItemGroup>
+
 </Project>
