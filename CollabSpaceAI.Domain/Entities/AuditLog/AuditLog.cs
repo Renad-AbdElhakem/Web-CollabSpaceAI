@@ -1,6 +1,6 @@
 ﻿namespace CollabSpaceAI.Domain.Entities.Logs
 {
-    public class AuditLog : BaseEntity
+    public class AuditLog 
     {
         public string Module { get; set; } = null!;
         public string Action { get; set; } = null!;
