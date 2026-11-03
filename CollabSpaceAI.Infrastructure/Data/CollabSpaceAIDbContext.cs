@@ -1,28 +1,18 @@
-﻿using CollabSpaceAI.Domain.Entities.App;
-using CollabSpaceAI.Domain.Entities.Projects;
-using CollabSpaceAI.Domain.Entities.Teams;
-using CollabSpaceAI.Domain.Entities.Meetings;
-using CollabSpaceAI.Domain.Entities.Chat;
-using CollabSpaceAI.Domain.Entities.File;
-using CollabSpaceAI.Domain.Entities.Logs;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-
-namespace CollabSpaceAI.Infrastructure.DbContext
+namespace CollabSpaceAI.Infrastructure.Data
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
+    public class CollabSpaceAIDbContext : IdentityDbContext<ApplicationUser,IdentityRole<Guid>,Guid>
     {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+        public CollabSpaceAIDbContext(DbContextOptions<CollabSpaceAIDbContext> options) : base(options)
         { }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
             base.OnModelCreating(modelBuilder);
-
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(CollabSpaceAIDbContext).Assembly);
         }
 
-        
         // Projects
         public DbSet<Project> Projects { get; set; }
         public DbSet<ProjectTeam> ProjectTeams { get; set; }
@@ -48,5 +38,7 @@ namespace CollabSpaceAI.Infrastructure.DbContext
 
         // Logs
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
     }
 }
+    
