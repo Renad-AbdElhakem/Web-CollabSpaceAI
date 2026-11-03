@@ -7,6 +7,3 @@ global using CollabSpaceAI.Domain.Entities.Teams;
 global using CollabSpaceAI.Domain.Enums;
 global using CollabSpaceAI.Domain.Entities.Base;
 global using CollabSpaceAI.Domain.Entities.App;
-global using CollabSpaceAI.Domain.Entities.Chat;
-global using Microsoft.EntityFrameworkCore;
-global using Microsoft.EntityFrameworkCore.Metadata.Builders;
