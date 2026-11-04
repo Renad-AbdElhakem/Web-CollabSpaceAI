@@ -1,4 +1,4 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.App
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.App
 {
     public class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
     {
@@ -14,6 +14,12 @@
 
             builder.Property(x => x.YearsOfExperience)
                    .IsRequired();
+
+            builder.Property(x => x.ProfilePictureUrl)
+                   .HasMaxLength(500);
+
+            builder.Property(x => x.RefreshToken)
+                   .HasMaxLength(500);
         }
     }
 }

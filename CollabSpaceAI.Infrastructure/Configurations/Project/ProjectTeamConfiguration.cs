@@ -1,10 +1,13 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Projects
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Projects
 {
     public class ProjectTeamConfiguration : IEntityTypeConfiguration<ProjectTeam>
     {
         public void Configure(EntityTypeBuilder<ProjectTeam> builder)
         {
             builder.ToTable("ProjectTeams");
+
+            // Composite Primary Key
+            builder.HasKey(x => new { x.ProjectId, x.TeamId });
 
             builder.Property(x => x.ProjectId)
                    .IsRequired();
@@ -21,9 +24,6 @@
                    .WithMany(x => x.ProjectTeams)
                    .HasForeignKey(x => x.TeamId)
                    .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasIndex(x => new { x.ProjectId, x.TeamId })
-                   .IsUnique();
 
             builder.HasIndex(x => x.TeamId);
         }

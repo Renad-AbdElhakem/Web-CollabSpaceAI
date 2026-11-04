@@ -1,13 +1,10 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Base
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Base
 {
     public abstract class BaseEntityConfiguration<TEntity> : IEntityTypeConfiguration<TEntity> where TEntity : BaseEntity
     {
         public virtual void Configure(EntityTypeBuilder<TEntity> builder)
         {
             builder.HasKey(x => x.Id);
-
-            builder.Property(x => x.Id)
-                   .ValueGeneratedNever();
 
             builder.Property(x => x.CreatedAt)
                    .IsRequired();

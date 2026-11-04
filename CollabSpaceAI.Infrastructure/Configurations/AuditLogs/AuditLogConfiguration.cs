@@ -1,4 +1,4 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Logs
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Logs
 {
     public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
     {
@@ -7,7 +7,6 @@
             builder.ToTable("AuditLogs");
 
             builder.HasKey(x => x.Id);
-            builder.Property(x => x.Id).ValueGeneratedNever();
 
             builder.Property(x => x.Module)
                    .IsRequired()
@@ -21,13 +20,19 @@
                    .IsRequired()
                    .HasMaxLength(100);
 
-          
+            builder.Property(x => x.EntityId)
+                   .IsRequired()
+                   .HasMaxLength(100);
+
             builder.Property(x => x.CreatedAt)
                    .IsRequired();
 
+            builder.HasOne(x => x.User)
+                   .WithMany()
+                   .HasForeignKey(x => x.UserId)
+                   .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(x => new { x.EntityType, x.EntityId });
-
             builder.HasIndex(x => new { x.UserId, x.CreatedAt });
         }
     }

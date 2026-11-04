@@ -1,4 +1,4 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Chat
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Chat
 {
     public class ChatMessageConfiguration : IEntityTypeConfiguration<ChatMessage>
     {
@@ -6,12 +6,17 @@
         {
             builder.ToTable("ChatMessages");
 
+            builder.HasKey(x => x.Id);
+
             builder.Property(x => x.Content)
                    .IsRequired()
                    .HasMaxLength(5000);
 
+            builder.Property(x => x.SendDate)
+                   .IsRequired();
+
             builder.HasOne(x => x.Project)
-                   .WithMany()
+                   .WithMany(x => x.ChatMessages)
                    .HasForeignKey(x => x.ProjectId)
                    .OnDelete(DeleteBehavior.Restrict);
 
@@ -20,8 +25,7 @@
                    .HasForeignKey(x => x.SenderId)
                    .OnDelete(DeleteBehavior.Restrict);
 
-           
-
+            builder.HasIndex(x => x.ProjectId);
             builder.HasIndex(x => x.SenderId);
         }
     }

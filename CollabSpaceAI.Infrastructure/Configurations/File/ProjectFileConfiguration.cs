@@ -1,10 +1,12 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.File
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.File
 {
     public class ProjectFileConfiguration : IEntityTypeConfiguration<ProjectFile>
     {
         public void Configure(EntityTypeBuilder<ProjectFile> builder)
         {
             builder.ToTable("ProjectFiles");
+
+            builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Name)
                    .IsRequired()
@@ -23,7 +25,7 @@
                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Project)
-                   .WithMany()
+                   .WithMany(x => x.Files)
                    .HasForeignKey(x => x.ProjectId)
                    .OnDelete(DeleteBehavior.Restrict);
 

@@ -1,10 +1,12 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Projects
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Projects
 {
     public class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
     {
         public void Configure(EntityTypeBuilder<TaskItem> builder)
         {
             builder.ToTable("TaskItems");
+
+            builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Name)
                    .IsRequired()
@@ -16,6 +18,16 @@
             builder.Property(x => x.Status)
                    .IsRequired()
                    .HasConversion<int>();
+
+            builder.Property(x => x.Priority)
+                   .IsRequired()
+                   .HasConversion<int>();
+
+            builder.Property(x => x.StartDate)
+                   .IsRequired();
+
+            builder.Property(x => x.EndDate)
+                   .IsRequired();
 
             builder.Property(x => x.ProjectId)
                    .IsRequired();
@@ -42,9 +54,7 @@
                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(x => new { x.ProjectId, x.TeamId });
-
             builder.HasIndex(x => x.AssignedToId);
-
             builder.HasIndex(x => x.Status);
         }
     }

@@ -1,10 +1,13 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Meetings
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Meetings
 {
     public class MeetingParticipantConfiguration : IEntityTypeConfiguration<MeetingParticipant>
     {
         public void Configure(EntityTypeBuilder<MeetingParticipant> builder)
         {
             builder.ToTable("MeetingParticipants");
+
+            // Composite Primary Key
+            builder.HasKey(x => new { x.MeetingId, x.UserId });
 
             builder.HasOne(x => x.Meeting)
                    .WithMany(x => x.Participants)
@@ -16,9 +19,7 @@
                    .HasForeignKey(x => x.UserId)
                    .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasIndex(x => new { x.MeetingId, x.UserId })
-                   .IsUnique();
+            builder.HasIndex(x => x.UserId);
         }
     }
 }
-   

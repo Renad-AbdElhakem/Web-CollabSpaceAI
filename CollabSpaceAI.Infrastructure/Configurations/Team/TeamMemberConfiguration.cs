@@ -1,4 +1,4 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Teams
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Teams
 {
     public class TeamMemberConfiguration : IEntityTypeConfiguration<TeamMember>
     {
@@ -6,12 +6,14 @@
         {
             builder.ToTable("TeamMembers");
 
+            // Composite Primary Key
+            builder.HasKey(x => new { x.TeamId, x.UserId });
+
             builder.Property(x => x.UserId)
                    .IsRequired();
 
             builder.Property(x => x.TeamId)
                    .IsRequired();
-
 
             builder.Property(x => x.JoinedAt)
                    .IsRequired();
@@ -26,11 +28,7 @@
                    .HasForeignKey(x => x.TeamId)
                    .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasIndex(x => new { x.UserId, x.TeamId })
-                   .IsUnique()
-                   .HasFilter("[IsDeleted] = 0");
-
-            builder.HasIndex(x => x.TeamId);
+            builder.HasIndex(x => x.UserId);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Meetings
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Meetings
 {
     public class MeetingConfiguration : IEntityTypeConfiguration<Meeting>
     {
@@ -9,6 +9,8 @@
                 table.HasCheckConstraint("CK_Meetings_EndTime", "[EndTime] > [StartTime]");
             });
 
+            builder.HasKey(x => x.Id);
+
             builder.Property(x => x.Title)
                    .IsRequired()
                    .HasMaxLength(200);
@@ -18,6 +20,9 @@
 
             builder.Property(x => x.MeetingLink)
                    .HasMaxLength(500);
+
+            builder.Property(x => x.Notes)
+                   .HasMaxLength(4000);
 
             builder.Property(x => x.Status)
                    .IsRequired()
@@ -33,11 +38,17 @@
                    .IsRequired();
 
             builder.HasOne(x => x.Project)
-                   .WithMany()
+                   .WithMany(x => x.Meetings)
                    .HasForeignKey(x => x.ProjectId)
                    .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne(x => x.ApplicationUser)
+                   .WithMany()
+                   .HasForeignKey(x => x.CreatedByUserId)
+                   .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasIndex(x => new { x.ProjectId, x.Date });
+            builder.HasIndex(x => x.CreatedByUserId);
         }
     }
 }

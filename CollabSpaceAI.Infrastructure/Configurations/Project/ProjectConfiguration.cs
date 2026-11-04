@@ -1,4 +1,4 @@
-﻿namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Projects
+namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.Projects
 {
     public class ProjectConfiguration : IEntityTypeConfiguration<Project>
     {
@@ -8,6 +8,8 @@
             {
                 table.HasCheckConstraint("CK_Projects_Deadline", "[Deadline] >= [StartDate]");
             });
+
+            builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Name)
                    .IsRequired()
@@ -31,7 +33,6 @@
                    .IsRequired();
 
             builder.HasIndex(x => x.Name);
-
         }
     }
 }
