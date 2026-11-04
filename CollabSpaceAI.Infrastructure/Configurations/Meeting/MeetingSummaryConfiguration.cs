@@ -19,10 +19,6 @@
             builder.Property(x => x.Risks)
                    .HasMaxLength(3000);
 
-            builder.HasOne(x => x.Meeting)
-                   .WithMany(x => x.Summaries)
-                   .HasForeignKey(x => x.MeetingId)
-                   .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(x => x.MeetingId);
         }

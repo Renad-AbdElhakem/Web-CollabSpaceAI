@@ -21,17 +21,10 @@
                    .IsRequired()
                    .HasMaxLength(100);
 
-            builder.Property(x => x.IpAddress)
-                   .IsRequired()
-                   .HasMaxLength(45);
-
+          
             builder.Property(x => x.CreatedAt)
                    .IsRequired();
 
-            builder.HasOne(x => x.User)
-                   .WithMany(x => x.AuditLogs)
-                   .HasForeignKey(x => x.UserId)
-                   .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(x => new { x.EntityType, x.EntityId });
 

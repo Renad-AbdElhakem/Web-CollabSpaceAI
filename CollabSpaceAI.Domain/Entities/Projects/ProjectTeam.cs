@@ -1,11 +1,11 @@
 ﻿namespace CollabSpaceAI.Domain.Entities.Projects
 {
-    public class ProjectTeam : BaseEntity
+    public class ProjectTeam 
     {
-        public Guid ProjectId { get; set; }
+        public int ProjectId { get; set; }
         public Project Project { get; set; } = null!;
 
-        public Guid TeamId { get; set; }
+        public int TeamId { get; set; }
         public Team Team { get; set; } = null!;
     }
 }

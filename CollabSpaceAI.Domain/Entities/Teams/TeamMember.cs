@@ -8,15 +8,14 @@ using System.Threading.Tasks;
 
 namespace CollabSpaceAI.Domain.Entities.Teams
 {
-    public class TeamMember : BaseEntity
+    public class TeamMember 
     {
-        public Guid UserId { get; set; }
+        public string UserId { get; set; }
         public ApplicationUser User { get; set; } = null!;
 
-        public Guid TeamId { get; set; }
+        public int TeamId { get; set; }
         public Team Team { get; set; } = null!;
 
-        public bool IsActive { get; set; }
         public DateTime JoinedAt { get; set; }
     }
 }

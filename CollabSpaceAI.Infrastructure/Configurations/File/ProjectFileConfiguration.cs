@@ -17,12 +17,6 @@
             builder.Property(x => x.Size)
                    .IsRequired();
 
-            builder.Property(x => x.MimeType)
-                   .IsRequired()
-                   .HasMaxLength(150);
-
-            builder.HasCheckConstraint("CK_ProjectFiles_Size", "[Size] >= 0");
-
             builder.HasOne(x => x.UploadedBy)
                    .WithMany()
                    .HasForeignKey(x => x.UploadedById)

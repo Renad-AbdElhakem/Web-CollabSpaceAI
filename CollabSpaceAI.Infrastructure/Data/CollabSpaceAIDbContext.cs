@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 namespace CollabSpaceAI.Infrastructure.Data
 {
-    public class CollabSpaceAIDbContext : IdentityDbContext<ApplicationUser,IdentityRole<Guid>,Guid>
+    public class CollabSpaceAIDbContext : IdentityDbContext<ApplicationUser>
     {
         public CollabSpaceAIDbContext(DbContextOptions<CollabSpaceAIDbContext> options) : base(options)
         { }
@@ -38,7 +38,7 @@ namespace CollabSpaceAI.Infrastructure.Data
 
         // Logs
         public DbSet<AuditLog> AuditLogs { get; set; }
-        public DbSet<RefreshToken> RefreshTokens { get; set; }
+   
     }
 }
     

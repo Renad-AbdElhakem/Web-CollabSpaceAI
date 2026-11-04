@@ -17,12 +17,6 @@
             builder.Property(x => x.Size)
                    .IsRequired();
 
-            builder.Property(x => x.MimeType)
-                   .IsRequired()
-                   .HasMaxLength(150);
-
-            builder.HasCheckConstraint("CK_TaskFiles_Size", "[Size] >= 0");
-
             builder.HasOne(x => x.Task)
                    .WithMany()
                    .HasForeignKey(x => x.TaskId)

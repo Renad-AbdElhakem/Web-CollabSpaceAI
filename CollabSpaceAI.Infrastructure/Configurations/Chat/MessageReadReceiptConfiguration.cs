@@ -11,10 +11,7 @@
                    .HasForeignKey(x => x.MessageId)
                    .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.User)
-                   .WithMany(x => x.MessageReadReceipts)
-                   .HasForeignKey(x => x.UserId)
-                   .OnDelete(DeleteBehavior.Restrict);
+ 
 
             builder.HasIndex(x => new { x.MessageId, x.UserId })
                    .IsUnique();

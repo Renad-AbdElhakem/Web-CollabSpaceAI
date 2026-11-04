@@ -2,7 +2,7 @@
 {
     public class TaskFile : FileBase
     {
-        public Guid TaskId { get; set; }
+        public int TaskId { get; set; }
         public TaskItem Task { get; set; } = null!;
     }
 }

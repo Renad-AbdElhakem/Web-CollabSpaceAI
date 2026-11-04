@@ -30,17 +30,8 @@
             builder.Property(x => x.Deadline)
                    .IsRequired();
 
-            builder.Property(x => x.ProjectManagerId)
-                   .IsRequired();
-
-            builder.HasOne(x => x.ProjectManager)
-                   .WithMany(x => x.Projects)
-                   .HasForeignKey(x => x.ProjectManagerId)
-                   .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasIndex(x => x.Name);
 
-            builder.HasIndex(x => new { x.ProjectManagerId, x.Status });
         }
     }
 }

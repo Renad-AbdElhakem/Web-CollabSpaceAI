@@ -8,10 +8,10 @@ namespace CollabSpaceAI.Domain.Entities.File
 {
     public class ProjectFile : FileBase
     {
-        public Guid UploadedById { get; set; }
+        public string UploadedById { get; set; }
         public ApplicationUser UploadedBy { get; set; } = null!;
 
-        public Guid ProjectId { get; set; }
+        public int ProjectId { get; set; }
         public Project Project { get; set; } = null!;
     }
 }

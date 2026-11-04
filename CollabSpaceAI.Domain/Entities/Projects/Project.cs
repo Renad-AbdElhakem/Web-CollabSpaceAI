@@ -9,9 +9,6 @@
         public DateTime StartDate { get; set; }
         public DateTime Deadline { get; set; }
 
-        public Guid ProjectManagerId { get; set; }
-        public ApplicationUser ProjectManager { get; set; } = null!;
-
         public ICollection<TaskItem> TaskItems { get; set; } = new List<TaskItem>();
         public ICollection<ProjectTeam> ProjectTeams { get; set; } = new List<ProjectTeam>();
         public ICollection<Meeting> Meetings { get; set; } = new List<Meeting>();

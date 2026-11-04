@@ -20,12 +20,7 @@
                    .HasForeignKey(x => x.SenderId)
                    .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.ReplyTo)
-                   .WithMany(x => x.Replies)
-                   .HasForeignKey(x => x.ReplyToId)
-                   .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasIndex(x => new { x.ProjectId, x.CreatedAt });
+           
 
             builder.HasIndex(x => x.SenderId);
         }

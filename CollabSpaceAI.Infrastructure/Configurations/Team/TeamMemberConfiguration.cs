@@ -12,8 +12,6 @@
             builder.Property(x => x.TeamId)
                    .IsRequired();
 
-            builder.Property(x => x.IsActive)
-                   .IsRequired();
 
             builder.Property(x => x.JoinedAt)
                    .IsRequired();

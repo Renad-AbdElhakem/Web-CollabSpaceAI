@@ -2,10 +2,9 @@
 {
     public class ChatFile : FileBase
     {
-        public Guid UploadedById { get; set; }
-        public ApplicationUser UploadedBy { get; set; } = null!;
-
-        public Guid ChatMessageId { get; set; }
+ 
+        public DateTime UploadAt { get; set; }= DateTime.UtcNow;
+        public int ChatMessageId { get; set; }
         public ChatMessage ChatMessage { get; set; } = null!;
     }
 }
