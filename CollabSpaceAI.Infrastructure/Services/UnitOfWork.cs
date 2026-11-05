@@ -1,8 +1,7 @@
-﻿
-using CollabSpaceAI.Application.Interfaces;
+﻿using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Infrastructure.Data;
 
-namespace CollabSpaceAI.Infrastructure.UnitOfWork
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class UnitOfWork : IUnitOfWork
     {

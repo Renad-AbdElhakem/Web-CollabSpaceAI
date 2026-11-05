@@ -2,8 +2,6 @@
 {
     public interface IProjectRepository
     {
-        Task<bool> ExistsAsync(
-            int projectId,
-            CancellationToken cancellationToken = default);
+        Task<bool> ExistsAsync(int projectId);
     }
 }

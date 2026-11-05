@@ -5,7 +5,7 @@ using CollabSpaceAI.Application.Interfaces.Services;
 using CollabSpaceAI.Domain.Entities.Meetings;
 using CollabSpaceAI.Domain.Enums;
 
-namespace CollabSpaceAI.Application.Services
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class MeetingService : IMeetingService
     {
@@ -14,11 +14,8 @@ namespace CollabSpaceAI.Application.Services
         private readonly IProjectRepository _projectRepository;
         private readonly IUserRepository _userRepository;
 
-        public MeetingService(
-                            IMeetingRepository meetingRepository,
-                            IProjectRepository projectRepository,
-                            IUserRepository userRepository,
-                            IUnitOfWork unitOfWork)
+        public MeetingService(IMeetingRepository meetingRepository, IProjectRepository projectRepository,
+                              IUserRepository userRepository, IUnitOfWork unitOfWork)
         {
             _meetingRepository = meetingRepository;
             _projectRepository = projectRepository;
@@ -26,48 +23,36 @@ namespace CollabSpaceAI.Application.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<int> CreateMeetingAsync(
-            CreateMeetingDto dto,
-            string currentUserId,
-            CancellationToken cancellationToken = default)
+        public async Task<int> CreateMeetingAsync(CreateMeetingDto dto, string currentUserId)
         {
             if (string.IsNullOrWhiteSpace(dto.Title))
             {
-                throw new ArgumentException(
-                    "Meeting title is required.");
+                throw new ArgumentException("Meeting title is required.");
             }
 
             if (dto.EndTime <= dto.StartTime)
             {
-                throw new ArgumentException(
-                    "End time must be after start time.");
+                throw new ArgumentException("End time must be after start time.");
             }
 
-            bool projectExists = await _projectRepository.ExistsAsync(
-                                    dto.ProjectId,
-                                    cancellationToken);
+            bool projectExists = await _projectRepository.ExistsAsync(dto.ProjectId);
 
             if (!projectExists)
             {
-                throw new KeyNotFoundException(
-                    "Project not found.");
+                throw new KeyNotFoundException("Project not found.");
             }
 
-            var user = await _userRepository.GetByIdAsync(
-                                        currentUserId,
-                                        cancellationToken);
+            var user = await _userRepository.GetByIdAsync(currentUserId);
 
             if (user == null)
             {
-                throw new UnauthorizedAccessException(
-                    "User not found or inactive.");
+                throw new UnauthorizedAccessException("User not found or inactive.");
             }
 
             if (user.Role != UserRole.Admin &&
                 user.Role != UserRole.ProjectManager)
             {
-                throw new UnauthorizedAccessException(
-                    "You do not have permission to schedule meetings.");
+                throw new UnauthorizedAccessException("You do not have permission to schedule meetings.");
             }
 
             var meeting = new Meeting
@@ -84,7 +69,7 @@ namespace CollabSpaceAI.Application.Services
 
             await _meetingRepository.AddAsync(meeting);
 
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync();
 
             return meeting.Id;
         }

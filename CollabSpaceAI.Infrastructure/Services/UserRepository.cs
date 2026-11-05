@@ -3,7 +3,7 @@ using CollabSpaceAI.Domain.Entities.App;
 using CollabSpaceAI.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace CollabSpaceAI.Infrastructure.Repositories
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class UserRepository : IUserRepository
     {
@@ -14,17 +14,14 @@ namespace CollabSpaceAI.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<ApplicationUser?> GetByIdAsync(
-            string userId,
-            CancellationToken cancellationToken = default)
+        public async Task<ApplicationUser?> GetByIdAsync(string userId)
         {
             return await _context.Users
                 .AsNoTracking()
                 .FirstOrDefaultAsync(
                     u => u.Id == userId
                          && !u.IsDeleted
-                         && u.IsActive,
-                    cancellationToken);
+                         && u.IsActive);
         }
     }
 }

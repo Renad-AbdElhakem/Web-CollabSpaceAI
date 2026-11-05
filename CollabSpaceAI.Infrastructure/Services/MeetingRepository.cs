@@ -2,7 +2,7 @@
 using CollabSpaceAI.Domain.Entities.Meetings;
 using CollabSpaceAI.Infrastructure.Data;
 
-namespace CollabSpaceAI.Infrastructure.Repositories
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class MeetingRepository : IMeetingRepository
     {
@@ -17,5 +17,7 @@ namespace CollabSpaceAI.Infrastructure.Repositories
         {
             await _context.Meetings.AddAsync(meeting);
         }
+
+
     }
 }

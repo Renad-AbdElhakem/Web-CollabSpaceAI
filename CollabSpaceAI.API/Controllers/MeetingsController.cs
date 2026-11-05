@@ -20,12 +20,14 @@ namespace CollabSpaceAI.API.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> CreateMeeting(
-                                        [FromBody] CreateMeetingDto dto,
-                                        CancellationToken cancellationToken)
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> CreateMeeting([FromBody] CreateMeetingDto dto)
         {
-            var currentUserId = User.FindFirst(
-                ClaimTypes.NameIdentifier)?.Value;
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (string.IsNullOrEmpty(currentUserId))
             {
@@ -36,8 +38,7 @@ namespace CollabSpaceAI.API.Controllers
             {
                 int meetingId = await _meetingService.CreateMeetingAsync(
                     dto,
-                    currentUserId,
-                    cancellationToken);
+                    currentUserId);
 
                 return StatusCode(
                     StatusCodes.Status201Created,

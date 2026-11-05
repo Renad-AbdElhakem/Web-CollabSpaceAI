@@ -2,7 +2,7 @@
 using CollabSpaceAI.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace CollabSpaceAI.Infrastructure.Repositories
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class ProjectRepository : IProjectRepository
     {
@@ -13,13 +13,9 @@ namespace CollabSpaceAI.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<bool> ExistsAsync(
-            int projectId,
-            CancellationToken cancellationToken = default)
+        public async Task<bool> ExistsAsync(int projectId )
         {
-            return await _context.Projects.AnyAsync(
-                p => p.Id == projectId && !p.IsDeleted,
-                cancellationToken);
+            return await _context.Projects.AnyAsync(p => p.Id == projectId && !p.IsDeleted);
         }
     }
 }
