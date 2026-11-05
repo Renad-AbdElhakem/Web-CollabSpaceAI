@@ -10,9 +10,4 @@
     <ProjectReference Include="..\CollabSpaceAI.Domain\CollabSpaceAI.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="DTOs\" />
-    <Folder Include="Interfaces\" />
-  </ItemGroup>
-
 </Project>
