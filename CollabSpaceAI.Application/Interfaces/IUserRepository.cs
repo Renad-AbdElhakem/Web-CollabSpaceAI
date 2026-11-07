@@ -1,6 +1,6 @@
 ﻿using CollabSpaceAI.Domain.Entities.App;
 
-namespace CollabSpaceAI.Application.Interfaces.Repositories
+namespace CollabSpaceAI.Application.Interfaces
 {
     public interface IUserRepository
     {

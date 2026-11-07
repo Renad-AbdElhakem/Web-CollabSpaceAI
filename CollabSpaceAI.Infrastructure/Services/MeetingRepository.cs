@@ -1,4 +1,4 @@
-﻿using CollabSpaceAI.Application.Interfaces.Repositories;
+﻿using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Domain.Entities.Meetings;
 using CollabSpaceAI.Infrastructure.Data;
 

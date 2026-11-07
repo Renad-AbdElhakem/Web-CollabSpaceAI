@@ -1,7 +1,5 @@
 ﻿using CollabSpaceAI.Application.DTOs.Meetings;
 using CollabSpaceAI.Application.Interfaces;
-using CollabSpaceAI.Application.Interfaces.Repositories;
-using CollabSpaceAI.Application.Interfaces.Services;
 using CollabSpaceAI.Domain.Entities.Meetings;
 using CollabSpaceAI.Domain.Enums;
 

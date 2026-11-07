@@ -1,4 +1,4 @@
-﻿namespace CollabSpaceAI.Application.Interfaces.Repositories
+﻿namespace CollabSpaceAI.Application.Interfaces
 {
     public interface IProjectRepository
     {

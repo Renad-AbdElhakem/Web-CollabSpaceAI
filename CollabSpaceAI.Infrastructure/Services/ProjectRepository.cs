@@ -1,4 +1,4 @@
-﻿using CollabSpaceAI.Application.Interfaces.Repositories;
+﻿using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

@@ -1,7 +1,6 @@
-﻿
-using CollabSpaceAI.Domain.Entities.Meetings;
+﻿using CollabSpaceAI.Domain.Entities.Meetings;
 
-namespace CollabSpaceAI.Application.Interfaces.Repositories
+namespace CollabSpaceAI.Application.Interfaces
 {
     public interface IMeetingRepository
     {

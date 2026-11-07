@@ -3,9 +3,7 @@ using CollabSpaceAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using CollabSpaceAI.Application.Interfaces;
-using CollabSpaceAI.Application.Interfaces.Services;
 using CollabSpaceAI.Infrastructure.Services;
-using CollabSpaceAI.Application.Interfaces.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
