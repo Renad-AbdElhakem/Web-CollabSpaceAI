@@ -174,5 +174,91 @@ namespace CollabSpaceAI.Infrastructure.Services
 
             return true;
         }
+
+        public async Task CancelMeetingAsync(int meetingId, string currentUserId)
+        {
+            var meeting = await _meetingRepository.GetByIdAsync(meetingId);
+            if (meeting == null)
+            {
+                throw new KeyNotFoundException("Meeting not found.");
+            }
+
+            if (meeting.Status == MeetingStatus.Cancelled ||
+                meeting.Status == MeetingStatus.Completed)
+            {
+                throw new InvalidOperationException(
+                    "Cannot cancel a cancelled or completed meeting.");
+            }
+
+            var meetingEndDateTime = meeting.Date.ToDateTime(meeting.EndTime);
+
+            if (meetingEndDateTime <= DateTime.Now)
+            {
+                throw new InvalidOperationException("Cannot cancel a meeting that has already ended.");
+            }
+
+            var user = await _userRepository.GetByIdAsync(currentUserId);
+            if (user == null)
+            {
+                throw new UnauthorizedAccessException("User not found or inactive.");
+            }
+            if (user.Role != UserRole.Admin &&
+                user.Role != UserRole.ProjectManager)
+            {
+                throw new UnauthorizedAccessException("You do not have permission to cancel meetings.");
+            }
+            meeting.Status = MeetingStatus.Cancelled;
+
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task RescheduleMeetingAsync(int meetingId, RescheduleMeetingDto dto, string currentUserId)
+        {
+            var meeting = await _meetingRepository.GetByIdAsync(meetingId);
+            if (meeting == null)
+            {
+                throw new KeyNotFoundException("Meeting not found.");
+            }
+            if (meeting.Status == MeetingStatus.Cancelled ||
+                meeting.Status == MeetingStatus.Completed)
+            {
+                throw new InvalidOperationException(
+                    "Cannot reschedule a cancelled or completed meeting.");
+            }
+            if (dto == null)
+            {
+                throw new ArgumentNullException(nameof(dto));
+            }
+            var meetingEndDateTime = meeting.Date.ToDateTime(meeting.EndTime);
+            if (meetingEndDateTime <= DateTime.Now)
+            {
+                throw new InvalidOperationException("Cannot reschedule a meeting that has already ended.");
+            }
+            var newMeetingStartDateTime = dto.Date.ToDateTime(dto.StartTime);
+
+            if (newMeetingStartDateTime <= DateTime.Now)
+            {
+                throw new ArgumentException("New meeting date and time must be in the future.");
+            }
+
+            var user = await _userRepository.GetByIdAsync(currentUserId);
+            if (user == null)
+            {
+                throw new UnauthorizedAccessException("User not found or inactive.");
+            }
+            if (user.Role != UserRole.Admin &&
+                user.Role != UserRole.ProjectManager)
+            {
+                throw new UnauthorizedAccessException("You do not have permission to reschedule meetings.");
+            }
+            if (dto.EndTime <= dto.StartTime)
+            {
+                throw new ArgumentException("End time must be after start time.");
+            }
+            meeting.Date = dto.Date;
+            meeting.StartTime = dto.StartTime;
+            meeting.EndTime = dto.EndTime;
+            await _unitOfWork.SaveChangesAsync();
+        }
     }
 }

@@ -21,7 +21,6 @@ namespace CollabSpaceAI.Infrastructure.Services
         public async Task<Meeting?> GetByIdAsync(int meetingId)
         {
             return await _context.Meetings
-                .AsNoTracking()
                 .FirstOrDefaultAsync(m => m.Id == meetingId);
         }
 

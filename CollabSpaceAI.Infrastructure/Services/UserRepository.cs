@@ -23,5 +23,15 @@ namespace CollabSpaceAI.Infrastructure.Services
                          && !u.IsDeleted
                          && u.IsActive);
         }
+
+        public async Task<List<ApplicationUser>> GetUsersByIdsAsync(List<string> userIds)
+        {
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => userIds.Contains(u.Id) && !u.IsDeleted && u.IsActive)
+                .ToListAsync();
+        }
     }
+
+
 }

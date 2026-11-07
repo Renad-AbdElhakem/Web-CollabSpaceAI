@@ -67,26 +67,117 @@ namespace CollabSpaceAI.API.Controllers
         }
 
 
-        //[HttpPost]
-        //public async Task<IActionResult> CreateMeeting(
-        //                            [FromBody] CreateMeetingDto dto,
-        //                            CancellationToken cancellationToken)
-        //{
-        //    var currentUserId = User.FindFirst(
-        //        ClaimTypes.NameIdentifier)?.Value;
+        [HttpPost("{meetingId}/participants")]
+        public async Task<IActionResult> InviteMeetingParticipants(int meetingId, [FromBody] InviteMeetingParticipantsDto dto)
+        {
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-        //    if (string.IsNullOrEmpty(currentUserId))
-        //    {
-        //        return Unauthorized("User is not authenticated.");
-        //    }
+            if (string.IsNullOrEmpty(currentUserId))
+            {
+                return Unauthorized("User is not authenticated.");
+            }
 
-        //    int meetingId = await _meetingService.CreateMeetingAsync(
-        //        dto,
-        //        currentUserId,
-        //        cancellationToken);
+            try
+            {
+                bool participantsAdded = await _meetingService.InviteParticipantsAsync(meetingId, dto, currentUserId);
 
-        //    return StatusCode(StatusCodes.Status201Created,
-        //        new { Id = meetingId, Message = "Meeting scheduled successfully." });
-        //}
+                if (!participantsAdded)
+                {
+                    return Ok("All selected users are already participants.");
+                }
+
+                return Ok("Participants added successfully.");
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, ex.Message);
+            }
+        }
+
+
+
+
+        [HttpPatch("{meetingId}/cancel")]
+        public async Task<IActionResult> CancelMeeting(int meetingId)
+        {
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(currentUserId))
+            {
+                return Unauthorized("User is not authenticated.");
+            }
+
+            try
+            {
+                await _meetingService.CancelMeetingAsync(
+                    meetingId, currentUserId);
+
+                return Ok("Meeting cancelled successfully.");
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ex.Message);
+            }
+        }
+
+
+        [HttpPatch("{meetingId}/reschedule")]
+        public async Task<IActionResult> RescheduleMeeting(int meetingId,[FromBody] RescheduleMeetingDto dto)
+        {
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(currentUserId))
+            {
+                return Unauthorized("User is not authenticated.");
+            }
+
+            try
+            {
+                await _meetingService.RescheduleMeetingAsync(
+                    meetingId, dto, currentUserId);
+
+                return Ok("Meeting rescheduled successfully.");
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ex.Message);
+            }
+        }
     }
 }
