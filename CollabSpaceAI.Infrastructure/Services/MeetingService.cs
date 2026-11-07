@@ -73,5 +73,106 @@ namespace CollabSpaceAI.Infrastructure.Services
 
             return meeting.Id;
         }
+
+        public async Task<bool> InviteParticipantsAsync(int meetingId,InviteMeetingParticipantsDto dto,string currentUserId)
+        {
+
+            if (dto == null || dto.UserIds == null || dto.UserIds.Count == 0)
+            {
+                throw new ArgumentException("At least one participant is required.");
+            }
+
+            if (dto.UserIds.Any(string.IsNullOrWhiteSpace))
+            {
+                throw new ArgumentException("Invalid user ID.");
+            }
+
+
+            var meeting = await _meetingRepository.GetByIdAsync(meetingId);
+
+            if (meeting == null)
+            {
+                throw new KeyNotFoundException("Meeting not found.");
+            }
+
+
+            if (meeting.Status == MeetingStatus.Cancelled)
+            {
+                throw new InvalidOperationException("Cannot invite participants to a cancelled meeting.");
+            }
+
+            if (meeting.Status == MeetingStatus.Completed)
+            {
+                throw new InvalidOperationException("Cannot invite participants to a completed meeting.");
+            }
+
+
+            var meetingEndDateTime = meeting.Date.ToDateTime(meeting.EndTime);
+
+            if (meetingEndDateTime <= DateTime.Now)
+            {
+                throw new InvalidOperationException("Cannot invite participants to a meeting that has already ended.");
+            }
+
+
+            var user = await _userRepository.GetByIdAsync(currentUserId);
+
+            if (user == null)
+            {
+                throw new UnauthorizedAccessException("User not found or inactive.");
+            }
+
+
+            if (user.Role != UserRole.Admin &&
+                user.Role != UserRole.ProjectManager)
+            {
+                throw new UnauthorizedAccessException("You do not have permission to invite participants.");
+            }
+
+
+
+
+
+            var existingParticipantUserIds = await _meetingRepository.GetExistingParticipantUserIdsAsync(meetingId);
+
+
+            var newParticipantUserIds = dto.UserIds
+                .Except(existingParticipantUserIds)
+                .ToList();
+
+            if (newParticipantUserIds.Count == 0)
+            {
+                return false;
+            }
+
+
+            var validUsers = await _userRepository.GetUsersByIdsAsync(newParticipantUserIds);
+
+            var validUserIds = validUsers
+                .Select(u => u.Id)
+                .ToHashSet();
+
+            if (newParticipantUserIds.Any(id => !validUserIds.Contains(id)))
+            {
+                throw new ArgumentException("One or more invited users do not exist or are inactive.");
+            }
+
+
+            var participants = newParticipantUserIds
+                .Select(userId => new MeetingParticipant
+                {
+                    MeetingId = meetingId,
+                    UserId = userId
+                })
+                .ToList();
+
+
+            await _meetingRepository.AddParticipantsAsync(participants);
+
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return true;
+        }
     }
 }

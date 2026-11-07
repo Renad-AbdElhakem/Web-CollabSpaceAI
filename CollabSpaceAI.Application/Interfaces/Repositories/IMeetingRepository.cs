@@ -6,5 +6,9 @@ namespace CollabSpaceAI.Application.Interfaces.Repositories
     public interface IMeetingRepository
     {
         Task AddAsync(Meeting meeting);
+        Task<Meeting?> GetByIdAsync(int meetingId);
+        Task AddParticipantsAsync(List<MeetingParticipant> participants);
+        Task<List<string>> GetExistingParticipantUserIdsAsync(int meetingId);
+
     }
 }

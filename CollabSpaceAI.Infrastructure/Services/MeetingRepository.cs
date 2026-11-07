@@ -18,6 +18,24 @@ namespace CollabSpaceAI.Infrastructure.Services
             await _context.Meetings.AddAsync(meeting);
         }
 
+        public async Task<Meeting?> GetByIdAsync(int meetingId)
+        {
+            return await _context.Meetings
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Id == meetingId);
+        }
 
+        public async Task AddParticipantsAsync(List<MeetingParticipant> participants)
+        {
+            await _context.MeetingParticipants.AddRangeAsync(participants);
+        }
+
+        public async Task<List<string>> GetExistingParticipantUserIdsAsync(int meetingId)
+        {
+            return await _context.MeetingParticipants
+                .Where(p => p.MeetingId == meetingId)
+                .Select(p => p.UserId)
+                .ToListAsync();
+        }
     }
 }

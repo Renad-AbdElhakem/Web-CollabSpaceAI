@@ -12,10 +12,9 @@ namespace CollabSpaceAI.Infrastructure.Services
             _context = context;
         }
 
-        public async Task<int> SaveChangesAsync(
-            CancellationToken cancellationToken = default)
+        public async Task<int> SaveChangesAsync()
         {
-            return await _context.SaveChangesAsync(cancellationToken);
+            return await _context.SaveChangesAsync();
         }
     }
 }
