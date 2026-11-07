@@ -256,6 +256,7 @@ namespace CollabSpaceAI.Infrastructure.Services
             meeting.Date = dto.Date;
             meeting.StartTime = dto.StartTime;
             meeting.EndTime = dto.EndTime;
+            meeting.Status = MeetingStatus.Rescheduled;
             await _unitOfWork.SaveChangesAsync();
         }
     }

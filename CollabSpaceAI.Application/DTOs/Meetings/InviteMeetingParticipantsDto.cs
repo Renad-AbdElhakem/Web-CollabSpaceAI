@@ -2,7 +2,6 @@
 {
     public class InviteMeetingParticipantsDto
     {
-        //public string Meeting { get; set; } = null!;
-        public List<string> UserIds { get; set; }
+        public List<string> UserIds { get; set; } = new();
     }
 }
