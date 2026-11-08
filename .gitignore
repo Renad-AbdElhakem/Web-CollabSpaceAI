@@ -73,5 +73,7 @@ package-lock.json
 *.postman_collection.json
 /Application/Features/Auth/Commands/Logout/LogoutCommand.cs
 
+# EF Core Migrations
+CollabSpaceAI.Infrastructure/Migrations/
 # Entity Framework Core Migrations
 **/Migrations/
