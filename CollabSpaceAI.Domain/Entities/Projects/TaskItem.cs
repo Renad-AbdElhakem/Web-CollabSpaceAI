@@ -12,8 +12,8 @@ namespace CollabSpaceAI.Domain.Entities.Projects
         public int ProjectId { get; set; }
         public Project Project { get; set; } = null!;
 
-        public string AssignedToId { get; set; }
-        public ApplicationUser AssignedTo { get; set; } = null!;
+        public string? AssignedToId { get; set; }
+        public ApplicationUser? AssignedTo { get; set; } 
 
         public int TeamId { get; set; }
         public Team Team { get; set; } = null!;
