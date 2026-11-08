@@ -107,7 +107,7 @@ namespace CollabSpaceAI.Infrastructure.Services
 
             var meetingEndDateTime = meeting.Date.ToDateTime(meeting.EndTime);
 
-            if (meetingEndDateTime <= DateTime.Now)
+            if (meetingEndDateTime <= DateTime.UtcNow)
             {
                 throw new InvalidOperationException("Cannot invite participants to a meeting that has already ended.");
             }
@@ -190,7 +190,7 @@ namespace CollabSpaceAI.Infrastructure.Services
 
             var meetingEndDateTime = meeting.Date.ToDateTime(meeting.EndTime);
 
-            if (meetingEndDateTime <= DateTime.Now)
+            if (meetingEndDateTime <= DateTime.UtcNow)
             {
                 throw new InvalidOperationException("Cannot cancel a meeting that has already ended.");
             }
@@ -201,9 +201,9 @@ namespace CollabSpaceAI.Infrastructure.Services
                 throw new UnauthorizedAccessException("User not found or inactive.");
             }
             if (user.Role != UserRole.Admin &&
-                user.Role != UserRole.ProjectManager)
+                meeting.CreatedByUserId != currentUserId)
             {
-                throw new UnauthorizedAccessException("You do not have permission to cancel meetings.");
+                throw new UnauthorizedAccessException("Only the meeting creator or an admin can cancel this meeting.");
             }
             meeting.Status = MeetingStatus.Cancelled;
 
@@ -228,13 +228,13 @@ namespace CollabSpaceAI.Infrastructure.Services
                 throw new ArgumentNullException(nameof(dto));
             }
             var meetingEndDateTime = meeting.Date.ToDateTime(meeting.EndTime);
-            if (meetingEndDateTime <= DateTime.Now)
+            if (meetingEndDateTime <= DateTime.UtcNow)
             {
                 throw new InvalidOperationException("Cannot reschedule a meeting that has already ended.");
             }
             var newMeetingStartDateTime = dto.Date.ToDateTime(dto.StartTime);
 
-            if (newMeetingStartDateTime <= DateTime.Now)
+            if (newMeetingStartDateTime <= DateTime.UtcNow)
             {
                 throw new ArgumentException("New meeting date and time must be in the future.");
             }
@@ -245,9 +245,9 @@ namespace CollabSpaceAI.Infrastructure.Services
                 throw new UnauthorizedAccessException("User not found or inactive.");
             }
             if (user.Role != UserRole.Admin &&
-                user.Role != UserRole.ProjectManager)
+                meeting.CreatedByUserId != currentUserId)
             {
-                throw new UnauthorizedAccessException("You do not have permission to reschedule meetings.");
+                throw new UnauthorizedAccessException("Only the meeting creator or an admin can reschedule this meeting.");
             }
             if (dto.EndTime <= dto.StartTime)
             {

@@ -21,7 +21,8 @@ namespace CollabSpaceAI.Infrastructure.Services
         public async Task<Meeting?> GetByIdAsync(int meetingId)
         {
             return await _context.Meetings
-                .FirstOrDefaultAsync(m => m.Id == meetingId);
+                .Include(m => m.Participants)
+                .FirstOrDefaultAsync(m => m.Id == meetingId && !m.IsDeleted);
         }
 
         public async Task AddParticipantsAsync(List<MeetingParticipant> participants)
