@@ -40,17 +40,31 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
             return (true, "User created successfully.");
         }
 
-        public async Task<List<UserListItemDto>> GetUsersAsync()
+        public async Task<(List<UserListItemDto> Users, int TotalCount)> GetUsersAsync(string? search, int page = 1, int pageSize = 10)
         {
-            return await userManager.Users.Where(u => !u.IsDeleted && u.Role != UserRole.Admin).Select(u =>
-            new UserListItemDto
+            var query = userManager.Users.Where(u => !u.IsDeleted && u.Role != UserRole.Admin);
+
+            if (!string.IsNullOrWhiteSpace(search))
             {
-                Id = u.Id,
-                UserName = u.UserName ?? string.Empty,
-                Email = u.Email ?? string.Empty,
-                Role = u.Role.ToString(),
-                IsActive = u.IsActive
-            }) .ToListAsync();
+                query = query.Where(u => u.UserName!.Contains(search) || u.Email!.Contains(search));
+            }
+
+            var totalCount = await query.CountAsync();
+
+            var users = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(u => new UserListItemDto
+                {
+                    Id = u.Id,
+                    UserName = u.UserName ?? string.Empty,
+                    Email = u.Email ?? string.Empty,
+                    Role = u.Role.ToString(),
+                    IsActive = u.IsActive
+                })
+                .ToListAsync();
+
+            return (users, totalCount);
         }
 
         public async Task<UserDetailsDto?> GetUserByIdAsync(string userId)

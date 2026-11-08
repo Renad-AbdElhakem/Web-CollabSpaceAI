@@ -6,7 +6,7 @@ namespace CollabSpaceAI.Application.Interfaces.Auth
     public interface IAdminUserService
     {
         Task<(bool Success, string Message)> CreateUserAsync(CreateUserDto dto, string createdBy);
-        Task<List<UserListItemDto>> GetUsersAsync();
+        Task<(List<UserListItemDto> Users, int TotalCount)> GetUsersAsync(string? search, int page = 1, int pageSize = 10);
         Task<UserDetailsDto?> GetUserByIdAsync(string userId);
         Task<bool> ChangeRoleAsync(string userId, UserRole role);
         Task<bool> SetActiveAsync(string userId, bool isActive);

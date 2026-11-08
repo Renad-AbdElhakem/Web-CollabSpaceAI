@@ -1,5 +1,6 @@
 ﻿using CollabSpaceAI.Application.DTOs.Auth;
 using CollabSpaceAI.Application.Interfaces.Auth;
+using CollabSpaceAI.Infrastructure.Services.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -11,10 +12,11 @@ namespace CollabSpaceAI.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService authService;
-
-        public AuthController(IAuthService _authService)
+        private readonly IGoogleAuthService googleAuthService;
+        public AuthController(IAuthService _authService, IGoogleAuthService _googleAuthService)
         {
             authService = _authService;
+            googleAuthService = _googleAuthService;
         }
 
         // POST api/Auth/Register
@@ -86,12 +88,17 @@ namespace CollabSpaceAI.API.Controllers
             return Ok(new { message = result.Message });
         }
 
-       
+
+
         [HttpPost("Google_login")]
-        public IActionResult GoogleLogin()
+        public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginDto dto)
         {
-            return StatusCode(StatusCodes.Status501NotImplemented,
-                new { message = "Google login is not implemented yet." });
+            var tokens = await googleAuthService.AuthenticateGoogleUserAsync(dto.IdToken);
+          
+            if (tokens == null)
+                return Unauthorized(new { message = "Invalid Google token." });
+            
+            return Ok(tokens);
         }
     }
 }

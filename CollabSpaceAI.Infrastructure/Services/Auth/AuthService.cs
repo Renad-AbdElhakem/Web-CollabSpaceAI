@@ -3,6 +3,7 @@ using CollabSpaceAI.Application.Interfaces.Auth;
 using CollabSpaceAI.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace CollabSpaceAI.Infrastructure.Services.Auth
 {
@@ -10,16 +11,16 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
     {
         private readonly UserManager<ApplicationUser> userManager;
         private readonly ITokenService tokenService;
-       // private readonly IEmailService emailService;
         private readonly IConfiguration configuration;
+        private readonly ILogger<AuthService> logger;
 
-        public AuthService(UserManager<ApplicationUser> _userManager, ITokenService _tokenService, IConfiguration _configuration)
+        public AuthService(UserManager<ApplicationUser> _userManager, ITokenService _tokenService, IConfiguration _configuration, ILogger<AuthService> _logger)
         {
             userManager = _userManager;
             tokenService = _tokenService;
             configuration = _configuration;
+            logger = _logger;
         }
-
         // Register
         public async Task<bool> RegisterAsync(RegisterDto registerDto)
         {
@@ -91,10 +92,13 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
         public async Task ForgotPasswordAsync(ForgotPasswordDto dto)
         {
             var user = await userManager.FindByEmailAsync(dto.Email);
-            if (user == null || user.IsDeleted || !user.IsActive) return;
+
+            if (user == null || user.IsDeleted || !user.IsActive)
+                return;
 
             var token = await userManager.GeneratePasswordResetTokenAsync(user);
 
+            logger.LogInformation("Password reset token for {Email}: {Token}", user.Email, token);
         }
 
         // Reset Password

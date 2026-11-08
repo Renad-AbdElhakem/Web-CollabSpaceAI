@@ -23,10 +23,17 @@ namespace CollabSpaceAI.API.Controllers
 
         // GET api/admin/users
         [HttpGet]
-        public async Task<ActionResult<List<UserListItemDto>>> GetAll()
+        public async Task<ActionResult<List<UserListItemDto>>> GetAll(string? search, int page = 1, int pageSize = 10)
         {
-            var users = await adminUserService.GetUsersAsync();
-            return Ok(users);
+            var result = await adminUserService.GetUsersAsync(search, page, pageSize);
+
+            return Ok(new
+            {
+                result.Users,
+                result.TotalCount,
+                Page = page,
+                PageSize = pageSize
+            });
         }
 
         // GET api/admin/users/{id}

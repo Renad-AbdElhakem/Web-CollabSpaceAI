@@ -19,18 +19,23 @@
             }
             catch (Exception ex)
             {
-               // logger.LogError(ex, "An unexpected error occurred while processing the request.");
-               
-                logger.LogError(ex, "Unhandled exception on {Method} {Path}",
-                context.Request.Method, context.Request.Path);
-                
-                context.Response.StatusCode = 500;
+                logger.LogError(ex, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
+
+                var statusCode = ex switch
+                {
+                    KeyNotFoundException => StatusCodes.Status404NotFound,
+                    ArgumentException => StatusCodes.Status400BadRequest,
+                    UnauthorizedAccessException => StatusCodes.Status403Forbidden,
+                    _ => StatusCodes.Status500InternalServerError
+                };
+
+                context.Response.StatusCode = statusCode;
                 context.Response.ContentType = "application/json";
 
                 await context.Response.WriteAsJsonAsync(new
                 {
-                    status = 500,
-                    message = "An unexpected error occurred. Please try again later."
+                    status = statusCode,
+                    message = statusCode == 500 ? "An unexpected error occurred. Please try again later." : ex.Message
                 });
             }
         }

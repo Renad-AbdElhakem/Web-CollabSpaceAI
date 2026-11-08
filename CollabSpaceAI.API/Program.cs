@@ -4,6 +4,7 @@ using CollabSpaceAI.Domain.Entities.App;
 using CollabSpaceAI.Infrastructure.Data;
 using CollabSpaceAI.Infrastructure.Seeding;
 using CollabSpaceAI.Infrastructure.Services.Auth;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -55,24 +56,26 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(option =>
     .AddEntityFrameworkStores<CollabSpaceAIDbContext>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddAuthentication(option =>
+builder.Services.AddAuthentication(options =>
 {
-    option.DefaultAuthenticateScheme = "CoolAuthentication";
-    option.DefaultChallengeScheme = "CoolAuthentication";
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 })
-    .AddJwtBearer("CoolAuthentication", option =>
-    {
-        var SecretKeystring = builder.Configuration.GetValue<string>("SecretKey");
-        var secretKeyBytes = Encoding.UTF8.GetBytes(SecretKeystring!);
-        var securityKey = new SymmetricSecurityKey(secretKeyBytes);
+.AddJwtBearer(options =>
+{
+    var secretKey = builder.Configuration.GetValue<string>("SecretKey");
+    var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!));
 
-        option.TokenValidationParameters = new TokenValidationParameters
-        {
-            IssuerSigningKey = securityKey,
-            ValidateIssuer = false,
-            ValidateAudience = false,
-        };
-    });
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = securityKey,
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+});
 
 // Services
 builder.Services.AddScoped<ITokenService, TokenService>();
@@ -81,6 +84,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<AdminSeeder>();
+builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
 
 var app = builder.Build();
 
