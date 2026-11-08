@@ -259,5 +259,41 @@ namespace CollabSpaceAI.Infrastructure.Services
             meeting.Status = MeetingStatus.Rescheduled;
             await _unitOfWork.SaveChangesAsync();
         }
+
+        public async Task<MeetingSummaryResponseDto> GenerateSummaryAsync(int meetingId, GenerateMeetingSummaryDto dto, string currentUserId)
+        {
+            var meeting = await _meetingRepository.GetByIdAsync(meetingId);
+            if (meeting == null)
+            {
+                throw new KeyNotFoundException("Meeting not found.");
+            }
+            var user = await _userRepository.GetByIdAsync(currentUserId);
+            if (user == null)
+            {
+                throw new UnauthorizedAccessException("User not found or inactive.");
+            }
+            if (user.Role != UserRole.Admin &&
+                meeting.CreatedByUserId != currentUserId)
+            {
+                throw new UnauthorizedAccessException("Only the meeting creator or an admin can generate a summary for this meeting.");
+            }
+            if(string.IsNullOrWhiteSpace(dto.Notes))
+            {
+                throw new ArgumentException("Meeting notes are required.");
+            }
+            var summary = new MeetingSummary
+            {
+                Summary = dto.Notes,
+                MeetingId = meetingId
+            };
+            await _meetingRepository.AddMeetingSummaryAsync(summary);
+            await _unitOfWork.SaveChangesAsync();
+            return new MeetingSummaryResponseDto
+            {
+                Summary = summary.Summary,
+                Id = summary.Id,
+                CreatedAt = summary.CreateAt
+            };
+        }
     }
 }

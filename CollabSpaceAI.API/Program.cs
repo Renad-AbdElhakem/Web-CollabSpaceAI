@@ -30,6 +30,12 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IMeetingService, MeetingService>();
 
 
+
+
+builder.Services.AddScoped<IAIMeetingSummaryService,AIMeetingSummaryService>();
+
+builder.Services.AddHttpClient<IAIService, OpenAIService>();
+
 var app = builder.Build();
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 

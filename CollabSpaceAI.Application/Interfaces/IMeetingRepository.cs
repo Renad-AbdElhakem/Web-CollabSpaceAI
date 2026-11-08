@@ -8,6 +8,9 @@ namespace CollabSpaceAI.Application.Interfaces
         Task<Meeting?> GetByIdAsync(int meetingId);
         Task AddParticipantsAsync(List<MeetingParticipant> participants);
         Task<List<string>> GetExistingParticipantUserIdsAsync(int meetingId);
+        Task AddMeetingSummaryAsync(MeetingSummary meetingSummary);
+
+
 
     }
 }

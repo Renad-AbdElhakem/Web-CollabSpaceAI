@@ -37,5 +37,10 @@ namespace CollabSpaceAI.Infrastructure.Services
                 .Select(p => p.UserId)
                 .ToListAsync();
         }
+
+        public async Task AddMeetingSummaryAsync(MeetingSummary summary)
+        {
+            await _context.Set<MeetingSummary>().AddAsync(summary);
+        }
     }
 }
