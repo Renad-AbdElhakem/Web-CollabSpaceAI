@@ -11,6 +11,9 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
 using System.Text.Json.Serialization;
+using CollabSpaceAI.Application.Interfaces;
+using CollabSpaceAI.Infrastructure.Services;
+using CollabSpaceAI.API.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -86,7 +89,20 @@ builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
 
+// Repositories
+builder.Services.AddScoped<IMeetingRepository, MeetingRepository>();
+builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+// Unit of Work
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+// Application Services
+builder.Services.AddScoped<IMeetingService, MeetingService>();
+
+
 var app = builder.Build();
+app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 

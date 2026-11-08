@@ -75,3 +75,5 @@ package-lock.json
 
 # EF Core Migrations
 CollabSpaceAI.Infrastructure/Migrations/
+# Entity Framework Core Migrations
+**/Migrations/
