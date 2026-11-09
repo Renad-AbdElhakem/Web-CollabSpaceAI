@@ -1,0 +1,142 @@
+﻿using CollabSpaceAI.Application.DTOs.Auth;
+using CollabSpaceAI.Application.Interfaces.Auth;
+using CollabSpaceAI.Domain.Enums;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+namespace CollabSpaceAI.Infrastructure.Services.Auth
+{
+    public class AuthService : IAuthService
+    {
+        private readonly UserManager<ApplicationUser> userManager;
+        private readonly ITokenService tokenService;
+        private readonly IConfiguration configuration;
+        private readonly ILogger<AuthService> logger;
+
+        public AuthService(UserManager<ApplicationUser> _userManager, ITokenService _tokenService, IConfiguration _configuration, ILogger<AuthService> _logger)
+        {
+            userManager = _userManager;
+            tokenService = _tokenService;
+            configuration = _configuration;
+            logger = _logger;
+        }
+        // Register
+        public async Task<bool> RegisterAsync(RegisterDto registerDto)
+        {
+            var existingUserName = await userManager.FindByNameAsync(registerDto.UserName);
+            if (existingUserName != null) return false;
+
+            var existingEmail = await userManager.FindByEmailAsync(registerDto.Email);
+            if (existingEmail != null) return false;
+
+            var user = new ApplicationUser
+            {
+                UserName = registerDto.UserName,
+                Email = registerDto.Email,
+                JobTitle = registerDto.JobTitle,
+                YearsOfExperience = registerDto.YearsOfExperience,
+                ProfilePictureUrl = registerDto.ProfilePictureUrl,
+                Role = UserRole.TeamMember
+            };
+
+            var result = await userManager.CreateAsync(user, registerDto.Password);
+
+            return result.Succeeded;
+        }
+
+        // Login
+        public async Task<TokenDto?> LoginAsync(LoginDto loginDto)
+        {
+            var user = await userManager.FindByNameAsync(loginDto.UserNameOrEmail)
+                       ?? await userManager.FindByEmailAsync(loginDto.UserNameOrEmail);
+
+            if (user == null) return null;
+
+            var isPasswordValid = await userManager.CheckPasswordAsync(user, loginDto.Password);
+            if (!isPasswordValid) return null;
+
+            if (user.IsDeleted || !user.IsActive) return null;
+
+            return await SaveNewTokensAsync(user);
+        }
+
+        // Refresh Token
+        public async Task<TokenDto?> RefreshTokenAsync(RefreshTokenDto refreshTokenDto)
+        {
+            var user = await userManager.Users.FirstOrDefaultAsync(x => x.RefreshToken == refreshTokenDto.RefreshToken);
+
+            if (user == null) return null;
+            if (user.IsDeleted || !user.IsActive) return null;
+
+            if (user.RefreshTokenExpireTime == null || user.RefreshTokenExpireTime <= DateTime.UtcNow)
+                return null;
+
+            return await SaveNewTokensAsync(user);
+        }
+
+        // Logout
+        public async Task<bool> LogoutAsync(string userId)
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null) return false;
+
+            user.RefreshToken = string.Empty;
+            user.RefreshTokenExpireTime = null;
+
+            var result = await userManager.UpdateAsync(user);
+            return result.Succeeded;
+        }
+
+        // Forgot Password
+        public async Task ForgotPasswordAsync(ForgotPasswordDto dto)
+        {
+            var user = await userManager.FindByEmailAsync(dto.Email);
+
+            if (user == null || user.IsDeleted || !user.IsActive)
+                return;
+
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+
+            logger.LogInformation("Password reset token for {Email}: {Token}", user.Email, token);
+        }
+
+        // Reset Password
+        public async Task<(bool Success, string Message)> ResetPasswordAsync(ResetPasswordDto dto)
+        {
+            var user = await userManager.FindByEmailAsync(dto.Email);
+            if (user == null || user.IsDeleted || !user.IsActive)
+                return (false, "Invalid or expired reset link.");
+
+            var result = await userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
+
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(" ", result.Errors.Select(e => e.Description));
+                return (false, errors);
+            }
+
+            user.RefreshToken = string.Empty;
+            user.RefreshTokenExpireTime = null;
+
+            var updateResult = await userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+                return (false, "Password was reset, but the session could not be cleared.");
+
+            return (true, "Password has been reset successfully.");
+        }
+
+        private async Task<TokenDto?> SaveNewTokensAsync(ApplicationUser user)
+        {
+            var tokens = tokenService.GenerateTokens(user);
+
+            user.RefreshToken = tokens.RefreshToken;
+            user.RefreshTokenExpireTime = tokens.RefreshTokenExpiresAt;
+
+            var updateResult = await userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded) return null;
+
+            return tokens;
+        }
+    }
+}
