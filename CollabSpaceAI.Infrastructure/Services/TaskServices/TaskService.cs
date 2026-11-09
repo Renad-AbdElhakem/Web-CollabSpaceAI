@@ -59,7 +59,28 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
             return GeneralResponse<int?>.Success(taskItem.Id, new List<string> { $"Task uploaded successfully." }); ;
 
         }
+        public async Task<GeneralResponse<int?>> AddNewFileTaskAsync(int taskItemId, List<IFormFile> files)
+        {
+            var taskItem = await _dbContext.TaskItems.FirstOrDefaultAsync(t => t.Id == taskItemId);
+            if (taskItem is null)
+                return GeneralResponse<int?>.Fail(new List<string> { $"TaskItem with id {taskItemId} not found" });
 
+            var saveFiles = await UploadedTaskFiles(files);
+
+            if (saveFiles.FailedTaskFiles.Count() == files.Count())
+                return GeneralResponse<int?>.Fail(new List<string> { $" All files uploaded are empty" });
+
+            foreach (var file in saveFiles.UploadedtaskFiles)
+                taskItem.Files.Add(file);
+
+            _dbContext.TaskItems.Update(taskItem);
+            await _dbContext.SaveChangesAsync();
+
+            if (saveFiles.FailedTaskFiles.Any())
+                return GeneralResponse<int?>.Success(taskItem.Id, saveFiles.FailedTaskFiles);
+           
+            return GeneralResponse<int?>.Success(taskItem.Id, new List<string> { $"Task uploaded successfully." }); ;
+        }
 
         private async Task<SaveTaskFilesResults> UploadedTaskFiles(List<IFormFile> files)
         {
@@ -156,7 +177,7 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
             var tasksResult = await tasks.ToListAsync();
 
             var mapped = _mapper.Map<List<TaskItemDto?>>(tasksResult);
-          
+
             int mappedCount = -1;
             foreach (var task in tasksResult)
             {

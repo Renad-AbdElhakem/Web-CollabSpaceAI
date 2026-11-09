@@ -11,6 +11,7 @@ namespace CollabSpaceAI.Application.Interfaces.TaskService
     public interface ITaskService
     {
         Task<GeneralResponse<int?>> CreateTaskAsync(int projectId, CreateTaskItemDto dto);
+        Task<GeneralResponse<int?>> AddNewFileTaskAsync(int taskItemId, List<IFormFile> files);
         Task<GeneralResponse<string>> ChangeTaskStatus(int taskId, string status);
         Task<GeneralResponse<string>> ChangeTaskPriority(int taskId, string priority);
         Task<GeneralResponse<List<TaskItemDto?>?>> FilterTaskItemAsync(FilterTaskItemDto dto);

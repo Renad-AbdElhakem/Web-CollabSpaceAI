@@ -41,6 +41,14 @@ namespace CollabSpaceAI.API.Controllers
             return result.IsSuccess ? Ok(result) : NotFound(result.ErrorMessages);
         }
 
+        [HttpPost("task-files/{taskItemId}")]
+        public async Task<IActionResult> AddNewFileTask(int taskItemId, [FromForm] List<IFormFile> files)
+        {
+            var result = await _taskService.AddNewFileTaskAsync(taskItemId, files);
+
+            return result.IsSuccess ? Ok(result) : NotFound(result.ErrorMessages);
+        }
+
         [HttpPatch("{taskId}/status")]
         public async Task<IActionResult> ChangeTaskStatus(int taskId, [FromQuery] string status)
         {
@@ -84,9 +92,9 @@ namespace CollabSpaceAI.API.Controllers
         }
 
         [HttpPatch("Complete/{taskId}")]
-        public async Task<IActionResult> DeleteTask(int taskId, [FromQuery] string deletedBy)
+        public async Task<IActionResult> DeleteTask(int taskId, [FromQuery] string UpdatedBy)
         {
-            var result = await _taskService.CompleteTaskAsync(taskId, deletedBy);
+            var result = await _taskService.CompleteTaskAsync(taskId, UpdatedBy);
             return result.IsSuccess ? Ok(result) : NotFound(result.ErrorMessages);
         }
 
