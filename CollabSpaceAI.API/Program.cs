@@ -1,3 +1,9 @@
+using CollabSpaceAI.Application.AutoMappers.TaskAutoMaper;
+using CollabSpaceAI.Application.Interfaces.TaskService;
+using CollabSpaceAI.Domain.Entities.App;
+using CollabSpaceAI.Infrastructure.Data;
+using CollabSpaceAI.Infrastructure.Services.TaskServices;
+using FluentValidation;
 using CollabSpaceAI.API.Middlewares;
 using CollabSpaceAI.Application.Interfaces.Auth;
 using CollabSpaceAI.Domain.Entities.App;
@@ -14,6 +20,7 @@ using System.Text.Json.Serialization;
 using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Infrastructure.Services;
 using CollabSpaceAI.API.Middlewares;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +55,12 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddDbContext<CollabSpaceAIDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddAutoMapper(cfg =>
+{
+    cfg.AddProfile<TaskProfile>();
+});
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(option =>
 {
     option.Password.RequiredUniqueChars = 3;
