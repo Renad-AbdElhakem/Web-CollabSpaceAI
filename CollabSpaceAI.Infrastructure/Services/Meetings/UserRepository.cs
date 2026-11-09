@@ -3,7 +3,7 @@ using CollabSpaceAI.Domain.Entities.App;
 using CollabSpaceAI.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace CollabSpaceAI.Infrastructure.Services
+namespace CollabSpaceAI.Infrastructure.Services.Meetings
 {
     public class UserRepository : IUserRepository
     {

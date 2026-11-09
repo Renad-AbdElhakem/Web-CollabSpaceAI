@@ -1,10 +1,10 @@
-﻿
-using CollabSpaceAI.Application.DTOs.Meetings;
+﻿using CollabSpaceAI.Application.DTOs.Meetings;
 using CollabSpaceAI.Application.Interfaces;
+using CollabSpaceAI.Application.Interfaces.Meetings.AI;
 using CollabSpaceAI.Domain.Entities.Meetings;
 using CollabSpaceAI.Domain.Enums;
 
-namespace CollabSpaceAI.Infrastructure.Services
+namespace CollabSpaceAI.Infrastructure.Services.Meetings.AI
 {
     public class AIMeetingSummaryService : IAIMeetingSummaryService
     {
@@ -25,10 +25,7 @@ namespace CollabSpaceAI.Infrastructure.Services
             _aiService = aiService;
         }
 
-        public async Task<MeetingSummaryResponseDto> GenerateSummaryAsync(
-            int meetingId,
-            GenerateMeetingSummaryDto dto,
-            string currentUserId)
+        public async Task<MeetingSummaryResponseDto> GenerateSummaryAsync(int meetingId,GenerateMeetingSummaryDto dto,string currentUserId)
         {
 
             if (dto == null || string.IsNullOrWhiteSpace(dto.Notes))
