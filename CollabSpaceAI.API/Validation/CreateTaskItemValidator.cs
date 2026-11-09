@@ -19,8 +19,8 @@ namespace CollabSpaceAI.Application.Validation
             _dbContext = dbContext;
 
             RuleFor(t => t.StartDate)
-              .Must(d => d.Date == DateTime.UtcNow.Date)
-              .WithMessage("Start date must be today.");
+            .GreaterThanOrEqualTo(DateTime.UtcNow.Date)
+            .WithMessage("Start date cannot be in the past.");
 
             RuleFor(e => e.EndDate)
                 .GreaterThanOrEqualTo(s => s.StartDate)

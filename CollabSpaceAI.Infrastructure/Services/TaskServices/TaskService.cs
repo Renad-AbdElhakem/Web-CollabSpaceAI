@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Internal;
 using System;
 using System.Collections.Generic;
+using System.Formats.Tar;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -33,17 +34,20 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
             if (project == null)
                 return GeneralResponse<int?>.Fail(new List<string> { $"project with id {projectId} not found" });
 
-            if (!dto.TaskFiles.Any())
-                return GeneralResponse<int?>.Fail(new List<string> { $"No files uploaded" });
-
-            var taskFilesResults = await UploadedTaskFiles(dto.TaskFiles);
-
-            if (taskFilesResults.FailedTaskFiles.Count() == dto.TaskFiles.Count())
-                return GeneralResponse<int?>.Fail(new List<string> { $" All files uploaded are empty" });
-
             var taskItem = _mapper.Map<TaskItem>(dto);
             taskItem.ProjectId = projectId;
             taskItem.Status = Task_Status.Pending;
+
+            SaveTaskFilesResults taskFilesResults = new();
+
+            if (dto.TaskFiles != null && dto.TaskFiles.Any())
+            {
+                taskFilesResults = await UploadedTaskFiles(dto.TaskFiles);
+
+                if (taskFilesResults.FailedTaskFiles.Count() == dto.TaskFiles.Count())
+                    return GeneralResponse<int?>.Fail(new List<string> { $" All files uploaded are empty" });
+            }
+
             taskItem.Files = taskFilesResults.UploadedtaskFiles;
 
             await _dbContext.TaskItems.AddAsync(taskItem);
@@ -72,7 +76,8 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
                     continue;
                 }
 
-                var filePath = Path.Combine(tasksFolderPath, item.FileName);
+                var uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(item.FileName)}";
+                var filePath = Path.Combine(tasksFolderPath, uniqueFileName);
                 using var stream = new FileStream(filePath, FileMode.Create);
                 await item.CopyToAsync(stream);
 
@@ -95,7 +100,12 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
             if (taskItem == null)
                 return GeneralResponse<string>.Fail(new List<string> { $"Task with id {taskId} not found" });
 
-            var taskStatus = Enum.Parse<Task_Status>(status, true);
+            if (!Enum.TryParse<Task_Status>(status, true, out var taskStatus))
+            {
+                return GeneralResponse<string>.Fail(new List<string> { $"Invalid status '{status}'"
+                                  +" Allowed: Pending, InProgress, InReview, Completed." });
+            }
+
             taskItem.Status = taskStatus;
 
             _dbContext.TaskItems.Update(taskItem);
@@ -108,20 +118,29 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
             if (taskItem == null)
                 return GeneralResponse<string>.Fail(new List<string> { $"Task with id {taskId} not found" });
 
-            var taskPriority = Enum.Parse<ProjectPriority>(priority, true);
+            if (!Enum.TryParse<ProjectPriority>(priority, true, out var taskPriority))
+            {
+                return GeneralResponse<string>.Fail(new List<string> { $"Invalid priority '{priority}'"
+                    + " Allowed: Low, Medium, High, Critical." });
+            }
             taskItem.Priority = taskPriority;
 
             _dbContext.TaskItems.Update(taskItem);
             await _dbContext.SaveChangesAsync();
             return GeneralResponse<string>.Success("Task updated successfully.");
         }
-        public async Task<List<TaskItemDto?>?> FilterTaskItemAsync(FilterTaskItemDto dto)
+        public async Task<GeneralResponse<List<TaskItemDto?>?>> FilterTaskItemAsync(FilterTaskItemDto dto)
         {
-            var tasks = _dbContext.TaskItems.AsQueryable();
+            var tasks = _dbContext.TaskItems.Include(f => f.Files).AsQueryable();
 
             if (!string.IsNullOrEmpty(dto.Status))
             {
-                var taskStatus = Enum.Parse<Task_Status>(dto.Status, true);
+                if (!Enum.TryParse<Task_Status>(dto.Status, true, out var taskStatus))
+                    return GeneralResponse<List<TaskItemDto?>?>.Fail(new List<string>
+                    {
+                        $"Invalid status '{dto.Status}'. Allowed: Pending, InProgress, InReview, Completed."
+                    });
+
                 tasks = tasks.Where(s => s.Status == taskStatus);
             }
 
@@ -136,7 +155,21 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
 
             var tasksResult = await tasks.ToListAsync();
 
-            return _mapper.Map<List<TaskItemDto?>>(tasksResult);
+            var mapped = _mapper.Map<List<TaskItemDto?>>(tasksResult);
+          
+            int mappedCount = -1;
+            foreach (var task in tasksResult)
+            {
+                var taskFiles = task.Files.Select(p => p.Path).ToList();
+                mappedCount++;
+
+                while (mappedCount < mapped.Count())
+                {
+                    mapped[mappedCount].FileUrls = taskFiles;
+                    break;
+                }
+            }
+            return GeneralResponse<List<TaskItemDto?>?>.Success(mapped);
         }
 
         public async Task<GeneralResponse<string>> AssignTaskToUser(int taskId, string userId)
@@ -158,19 +191,37 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
         }
         public async Task<GeneralResponse<TaskItemDto>?> GetByIdAsync(int taskId)
         {
-            var task = await _dbContext.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId);
+            var task = await _dbContext.TaskItems.Include(f => f.Files)
+                .FirstOrDefaultAsync(t => t.Id == taskId);
             if (task is null)
                 return GeneralResponse<TaskItemDto>.Fail(new List<string> { $"Task with id {taskId} not found" });
-     
-            return GeneralResponse<TaskItemDto>.Success(_mapper.Map<TaskItemDto>(task));
+
+            var mappedTaskFiles = _mapper.Map<TaskItemDto>(task);
+            mappedTaskFiles.FileUrls = task.Files.Select(p => p.Path).ToList();
+
+            return GeneralResponse<TaskItemDto>.Success(_mapper.Map<TaskItemDto>(mappedTaskFiles));
         }
 
         public async Task<List<TaskItemDto>> GetAllAsync()
         {
-            var tasks = await _dbContext.TaskItems.ToListAsync();
-            return _mapper.Map<List<TaskItemDto>>(tasks);
+            var tasks = await _dbContext.TaskItems.Include(f => f.Files).ToListAsync();
+            var mappedtaskFiles = _mapper.Map<List<TaskItemDto>>(tasks);
+
+            int mappedCount = -1;
+            foreach (var task in tasks)
+            {
+                var taskFiles = task.Files.Select(p => p.Path).ToList();
+                mappedCount++;
+
+                while (mappedCount < mappedtaskFiles.Count())
+                {
+                    mappedtaskFiles[mappedCount].FileUrls = taskFiles;
+                    break;
+                }
+            }
+            return mappedtaskFiles;
         }
-        public async Task<GeneralResponse<string>> CompleteTaskAsync(int taskId, string deletedBy)
+        public async Task<GeneralResponse<string>> CompleteTaskAsync(int taskId, string UpdatedBy)
         {
             var task = await _dbContext.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId);
 
@@ -181,9 +232,9 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
                 return GeneralResponse<string>.Fail(new List<string> { "Task Already Completed" });
 
             task.Status = Task_Status.Completed;
-            task.IsDeleted = true;
-            task.DeletedBy = deletedBy;
-           
+            task.UpdatedAt = DateTime.UtcNow;
+            task.UpdatedBy = UpdatedBy;
+
             await _dbContext.SaveChangesAsync();
 
             return GeneralResponse<string>.Success("Task Completed Successfully");

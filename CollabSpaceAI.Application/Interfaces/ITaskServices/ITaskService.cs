@@ -13,7 +13,7 @@ namespace CollabSpaceAI.Application.Interfaces.TaskService
         Task<GeneralResponse<int?>> CreateTaskAsync(int projectId, CreateTaskItemDto dto);
         Task<GeneralResponse<string>> ChangeTaskStatus(int taskId, string status);
         Task<GeneralResponse<string>> ChangeTaskPriority(int taskId, string priority);
-        Task<List<TaskItemDto?>?> FilterTaskItemAsync(FilterTaskItemDto dto);
+        Task<GeneralResponse<List<TaskItemDto?>?>> FilterTaskItemAsync(FilterTaskItemDto dto);
         Task<GeneralResponse<string>> AssignTaskToUser(int taskId, string userId);
         Task<GeneralResponse<TaskItemDto>?> GetByIdAsync(int taskId);
         Task<List<TaskItemDto>> GetAllAsync();

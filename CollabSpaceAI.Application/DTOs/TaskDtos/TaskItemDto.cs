@@ -16,6 +16,9 @@ namespace CollabSpaceAI.Application.DTOs.TaskDtos
         public ProjectPriority Priority { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-     
+        public int ProjectId { get; set; }
+        public int TeamId { get; set; }
+        public string? AssignedToId { get; set; }
+        public List<string> FileUrls { get; set; } = new();
     }
 }
