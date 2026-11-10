@@ -1,10 +1,10 @@
 ﻿using CollabSpaceAI.Application.DTOs.Profile;
-using CollabSpaceAI.Application.DTOs.Users;
 using CollabSpaceAI.Application.Interfaces.Auth;
+using CollabSpaceAI.Domain.Enums;
 using CollabSpaceAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 
-namespace CollabSpaceAI.Infrastructure.Services.Auth
+namespace CollabSpaceAI.Infrastructure.Services.Profile
 {
     public class ProfileService : IProfileService
     {
@@ -24,8 +24,19 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
 
             var teams = await context.TeamMembers
                 .Where(tm => tm.UserId == userId && !tm.Team.IsDeleted)
-                .Select(tm => new UserTeamDto { Id = tm.Team.Id, Name = tm.Team.Name })
+                .Select(tm =>
+                new UserTeamDto
+                {
+                    Id = tm.Team.Id,
+                    Name = tm.Team.Name
+                })
                 .ToListAsync();
+
+            var tasksQuery = context.TaskItems.Where(t => t.AssignedToId == userId && !t.IsDeleted);
+
+            var totalTasks = await tasksQuery.CountAsync();
+
+            var completedTasks = await tasksQuery.CountAsync(t => t.Status == Task_Status.Completed);
 
             return new ProfileDto
             {
@@ -34,34 +45,61 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
                 Email = user.Email ?? string.Empty,
                 JobTitle = user.JobTitle,
                 YearsOfExperience = user.YearsOfExperience,
+                Phone = user.PhoneNumber,
                 ProfilePictureUrl = user.ProfilePictureUrl,
                 Role = user.Role.ToString(),
-                Teams = teams
+                Teams = teams,
+
+                 Stats = new ProfileStatsDto
+                 {
+                     CompletedTasks = completedTasks,
+                     TotalTasks = totalTasks
+                 }
             };
         }
 
         public async Task<(bool Success, string Message)> UpdateProfileAsync(string userId, UpdateProfileDto dto)
         {
             var user = await userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted) return (false, "User not found.");
+
+            if (user == null || user.IsDeleted)
+                return (false, "User not found.");
 
             if (!string.Equals(user.UserName, dto.UserName, StringComparison.OrdinalIgnoreCase))
             {
                 var existing = await userManager.FindByNameAsync(dto.UserName);
+
                 if (existing != null && existing.Id != user.Id)
                     return (false, "User name is already taken.");
 
                 var nameResult = await userManager.SetUserNameAsync(user, dto.UserName);
-                if (!nameResult.Succeeded) return (false, string.Join(" ", nameResult.Errors.Select(e => e.Description)));
+
+                if (!nameResult.Succeeded)
+                    return (false, string.Join(" ", nameResult.Errors.Select(e => e.Description)));
+            }
+
+            if (!string.Equals(user.Email, dto.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                var existingEmail = await userManager.FindByEmailAsync(dto.Email);
+
+                if (existingEmail != null && existingEmail.Id != user.Id)
+                    return (false, "Email is already in use.");
+
+                var emailResult = await userManager.SetEmailAsync(user, dto.Email);
+
+                if (!emailResult.Succeeded)
+                    return (false, string.Join(" ", emailResult.Errors.Select(e => e.Description)));
             }
 
             user.JobTitle = dto.JobTitle;
             user.YearsOfExperience = dto.YearsOfExperience;
+            user.PhoneNumber = dto.PhoneNumber;
             user.ProfilePictureUrl = dto.ProfilePictureUrl;
             user.UpdatedAt = DateTime.UtcNow;
             user.UpdatedBy = userId;
 
             var result = await userManager.UpdateAsync(user);
+
             if (!result.Succeeded)
                 return (false, string.Join(" ", result.Errors.Select(e => e.Description)));
 
@@ -71,9 +109,12 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
         public async Task<(bool Success, string Message)> ChangePasswordAsync(string userId, ChangePasswordDto dto)
         {
             var user = await userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted) return (false, "User not found.");
+
+            if (user == null || user.IsDeleted)
+                return (false, "User not found.");
 
             var result = await userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
+           
             if (!result.Succeeded)
                 return (false, string.Join(" ", result.Errors.Select(e => e.Description)));
 

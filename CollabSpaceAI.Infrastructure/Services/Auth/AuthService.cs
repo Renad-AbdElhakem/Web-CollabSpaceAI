@@ -34,6 +34,7 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
             {
                 UserName = registerDto.UserName,
                 Email = registerDto.Email,
+                PhoneNumber = registerDto.PhoneNumber,
                 JobTitle = registerDto.JobTitle,
                 YearsOfExperience = registerDto.YearsOfExperience,
                 ProfilePictureUrl = registerDto.ProfilePictureUrl,

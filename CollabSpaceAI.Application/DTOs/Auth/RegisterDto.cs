@@ -13,6 +13,11 @@ namespace CollabSpaceAI.Application.DTOs.Auth
         [EmailAddress(ErrorMessage = "Email format is invalid.")]
         public string Email { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Phone number is required.")]
+        [StringLength(15, MinimumLength = 10, ErrorMessage = "Phone number must be between 10 and 15 characters.")]
+        [RegularExpression(@"^\+?[1-9]\d{8,14}$|^0\d{10}$", ErrorMessage = "Please enter a valid phone number with an optional country code.")]
+        public string PhoneNumber { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "Password is required.")]
         [MinLength(6, ErrorMessage = "Password must be at least 6 characters.")]
         public string Password { get; set; } = string.Empty;

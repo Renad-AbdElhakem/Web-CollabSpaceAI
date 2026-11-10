@@ -20,6 +20,7 @@ using System.Text.Json.Serialization;
 using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Infrastructure.Services;
 using CollabSpaceAI.API.Middlewares;
+using CollabSpaceAI.Infrastructure.Services.Profile;
 
 
 var builder = WebApplication.CreateBuilder(args);
