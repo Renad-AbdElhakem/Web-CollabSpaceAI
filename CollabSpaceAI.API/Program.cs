@@ -34,8 +34,19 @@ builder.Services.AddScoped<IMeetingService, MeetingService>();
 
 builder.Services.AddScoped<IAIMeetingSummaryService,AIMeetingSummaryService>();
 
-//builder.Services.AddHttpClient<IAIService, OpenAIService>();
-builder.Services.AddScoped<IAIService, MockAIService>();
+
+
+if (builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue<bool>("AI:UseMock"))
+{
+    builder.Services.AddScoped<IAIService, MockAIService>();
+}
+else
+{
+    builder.Services.AddHttpClient<IAIService, OpenAIService>();
+}
+
+
 // Ask AI Widget
 builder.Services.AddScoped<IAskAIService, AskAIService>();
 

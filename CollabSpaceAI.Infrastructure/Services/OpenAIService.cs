@@ -164,8 +164,8 @@ namespace CollabSpaceAI.Infrastructure.Services
             }
 
             using var request = new HttpRequestMessage(
-                HttpMethod.Post,
-                "https://api.openai.com/v1/chat/completions");
+                            HttpMethod.Post,
+                            "https://api.openai.com/v1/chat/completions");
 
             request.Headers.Authorization =
                 new AuthenticationHeaderValue(

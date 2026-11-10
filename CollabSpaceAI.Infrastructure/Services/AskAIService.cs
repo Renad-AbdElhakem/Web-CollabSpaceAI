@@ -65,11 +65,13 @@ namespace CollabSpaceAI.Infrastructure.Services
 
             contextBuilder.AppendLine("Tasks:");
 
-            foreach (var task in project.TaskItems)
+            var now = DateTime.UtcNow;
+
+            foreach (var task in project.TaskItems.Where(t => !t.IsDeleted))
             {
                 bool isOverdue =
                     task.Status != Task_Status.Completed &&
-                    task.EndDate < DateTime.UtcNow;
+                    task.EndDate < now;
 
                 contextBuilder.AppendLine($"- Task: {task.Name}");
 
@@ -85,6 +87,8 @@ namespace CollabSpaceAI.Infrastructure.Services
 
                 contextBuilder.AppendLine($"  Is Overdue: {isOverdue}");
             }
+
+
 
 
             string answer = await _aiService
