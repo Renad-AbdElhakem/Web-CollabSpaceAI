@@ -2,10 +2,9 @@
 using System.Text;
 using CollabSpaceAI.Application.DTOs.AI;
 using CollabSpaceAI.Application.Interfaces;
-using CollabSpaceAI.Application.Interfaces.Meetings.AI;
 using CollabSpaceAI.Domain.Enums;
 
-namespace CollabSpaceAI.Infrastructure.Services.AI
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class AskAIService : IAskAIService
     {

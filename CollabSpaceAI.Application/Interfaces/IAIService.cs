@@ -1,6 +1,6 @@
 ﻿using CollabSpaceAI.Application.DTOs.Meetings;
 
-namespace CollabSpaceAI.Application.Interfaces.Meetings.AI
+namespace CollabSpaceAI.Application.Interfaces
 {
     public interface IAIService
     {

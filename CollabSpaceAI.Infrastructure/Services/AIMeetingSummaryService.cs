@@ -1,10 +1,9 @@
 ﻿using CollabSpaceAI.Application.DTOs.Meetings;
 using CollabSpaceAI.Application.Interfaces;
-using CollabSpaceAI.Application.Interfaces.Meetings.AI;
 using CollabSpaceAI.Domain.Entities.Meetings;
 using CollabSpaceAI.Domain.Enums;
 
-namespace CollabSpaceAI.Infrastructure.Services.Meetings.AI
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class AIMeetingSummaryService : IAIMeetingSummaryService
     {

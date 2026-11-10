@@ -5,10 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Infrastructure.Services;
 using CollabSpaceAI.API.Middlewares;
-using CollabSpaceAI.Application.Interfaces.Meetings.AI;
-using CollabSpaceAI.Infrastructure.Services.Meetings.AI;
-using CollabSpaceAI.Infrastructure.Services.Meetings;
-using CollabSpaceAI.Infrastructure.Services.AI;
 
 var builder = WebApplication.CreateBuilder(args);
 

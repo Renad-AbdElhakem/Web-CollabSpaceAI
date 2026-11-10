@@ -3,7 +3,7 @@ using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Domain.Entities.Meetings;
 using CollabSpaceAI.Domain.Enums;
 
-namespace CollabSpaceAI.Infrastructure.Services.Meetings
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class MeetingService : IMeetingService
     {

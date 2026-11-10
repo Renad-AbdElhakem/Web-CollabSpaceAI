@@ -3,10 +3,10 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using CollabSpaceAI.Application.DTOs.Meetings;
-using CollabSpaceAI.Application.Interfaces.Meetings.AI;
+using CollabSpaceAI.Application.Interfaces;
 using Microsoft.Extensions.Configuration;
 
-namespace CollabSpaceAI.Infrastructure.Services.Meetings.AI
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class OpenAIService : IAIService
     {

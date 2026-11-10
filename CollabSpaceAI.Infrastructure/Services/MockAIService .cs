@@ -1,8 +1,7 @@
-﻿
-using CollabSpaceAI.Application.DTOs.Meetings;
-using CollabSpaceAI.Application.Interfaces.Meetings.AI;
+﻿using CollabSpaceAI.Application.DTOs.Meetings;
+using CollabSpaceAI.Application.Interfaces;
 
-namespace CollabSpaceAI.Infrastructure.Services.Meetings.AI
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class MockAIService : IAIService
     {

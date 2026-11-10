@@ -2,7 +2,7 @@
 using CollabSpaceAI.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace CollabSpaceAI.Infrastructure.Services.Meetings
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class ProjectRepository : IProjectRepository
     {

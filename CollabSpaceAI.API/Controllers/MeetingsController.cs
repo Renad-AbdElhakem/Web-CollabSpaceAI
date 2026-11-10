@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace CollabSpaceAI.API.Controllers.Meetings
+namespace CollabSpaceAI.API.Controllers
 {
     [ApiController]
     [Route("api/meetings")]

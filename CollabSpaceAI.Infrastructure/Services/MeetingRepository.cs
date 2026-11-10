@@ -2,7 +2,7 @@
 using CollabSpaceAI.Domain.Entities.Meetings;
 using CollabSpaceAI.Infrastructure.Data;
 
-namespace CollabSpaceAI.Infrastructure.Services.Meetings
+namespace CollabSpaceAI.Infrastructure.Services
 {
     public class MeetingRepository : IMeetingRepository
     {

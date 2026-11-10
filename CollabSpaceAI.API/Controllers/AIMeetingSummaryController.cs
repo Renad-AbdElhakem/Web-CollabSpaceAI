@@ -1,11 +1,11 @@
 ﻿
 using System.Security.Claims;
 using CollabSpaceAI.Application.DTOs.Meetings;
-using CollabSpaceAI.Application.Interfaces.Meetings.AI;
+using CollabSpaceAI.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CollabSpaceAI.API.Controllers.AI
+namespace CollabSpaceAI.API.Controllers
 {
     [ApiController]
     [Route("api/meetings")]
