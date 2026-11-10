@@ -50,6 +50,10 @@ else
 // Ask AI Widget
 builder.Services.AddScoped<IAskAIService, AskAIService>();
 
+// Dashboard
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+
 
 var app = builder.Build();
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
