@@ -1,26 +1,28 @@
+using CollabSpaceAI.API.Hubs.ChatHub;
+using CollabSpaceAI.API.Middlewares;
+using CollabSpaceAI.API.Middlewares;
+using CollabSpaceAI.Application.AutoMappers.ChatMessageAutoMapper;
 using CollabSpaceAI.Application.AutoMappers.TaskAutoMaper;
+using CollabSpaceAI.Application.Interfaces;
+using CollabSpaceAI.Application.Interfaces.Auth;
 using CollabSpaceAI.Application.Interfaces.TaskService;
 using CollabSpaceAI.Domain.Entities.App;
-using CollabSpaceAI.Infrastructure.Data;
-using CollabSpaceAI.Infrastructure.Services.TaskServices;
-using FluentValidation;
-using CollabSpaceAI.API.Middlewares;
-using CollabSpaceAI.Application.Interfaces.Auth;
 using CollabSpaceAI.Domain.Entities.App;
 using CollabSpaceAI.Infrastructure.Data;
+using CollabSpaceAI.Infrastructure.Data;
 using CollabSpaceAI.Infrastructure.Seeding;
+using CollabSpaceAI.Infrastructure.Services;
 using CollabSpaceAI.Infrastructure.Services.Auth;
+using CollabSpaceAI.Infrastructure.Services.TaskServices;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
 using System.Text.Json.Serialization;
-using CollabSpaceAI.Application.Interfaces;
-using CollabSpaceAI.Infrastructure.Services;
-using CollabSpaceAI.API.Middlewares;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,6 +60,7 @@ builder.Services.AddDbContext<CollabSpaceAIDbContext>(options =>
 builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<TaskProfile>();
+    cfg.AddProfile<ChatMessageProfile>();
 });
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<ITaskService, TaskService>();
@@ -113,6 +116,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 // Application Services
 builder.Services.AddScoped<IMeetingService, MeetingService>();
 
+builder.Services.AddSignalR();
 
 var app = builder.Build();
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
@@ -136,7 +140,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
+app.MapHub<ChatMessageHub>("/ChatMessage");
 app.MapControllers();
 
 app.Run();

@@ -30,6 +30,7 @@ namespace CollabSpaceAI.Infrastructure.Data
         // Chat
         public DbSet<ChatMessage> ChatMessages { get; set; }
         public DbSet<MessageReadReceipt> MessageReadReceipts { get; set; }
+        public DbSet<UserConnection>  UserConnections { get; set; }
 
         // Files
         public DbSet<ChatFile> ChatFiles { get; set; }
