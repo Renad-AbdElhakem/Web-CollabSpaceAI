@@ -3,6 +3,7 @@ using CollabSpaceAI.Application.DTOs.Users;
 using CollabSpaceAI.Application.Interfaces.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace CollabSpaceAI.API.Controllers
@@ -22,6 +23,7 @@ namespace CollabSpaceAI.API.Controllers
 
         // GET api/Profile
         [HttpGet]
+        [EnableRateLimiting("FixedPolicy")]
         public async Task<ActionResult<ProfileDto>> GetProfile()
         {
             var profile = await profileService.GetProfileAsync(CurrentUserId);
@@ -34,6 +36,7 @@ namespace CollabSpaceAI.API.Controllers
 
         // PUT api/Profile
         [HttpPut]
+        [EnableRateLimiting("FixedPolicy")]
         public async Task<IActionResult> UpdateProfile(UpdateProfileDto dto)
         {
             var result = await profileService.UpdateProfileAsync(CurrentUserId, dto);
@@ -46,6 +49,7 @@ namespace CollabSpaceAI.API.Controllers
 
         // PUT api/Profile/Change_Password
         [HttpPut("Change_Password")]
+        [EnableRateLimiting("ChangePasswordPolicy")]
         public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
         {
             var result = await profileService.ChangePasswordAsync(CurrentUserId, dto);

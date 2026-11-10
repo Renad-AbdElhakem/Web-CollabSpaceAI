@@ -1,34 +1,32 @@
+using CollabSpaceAI.API.Middlewares;
 using CollabSpaceAI.Application.AutoMappers.TaskAutoMaper;
+using CollabSpaceAI.Application.Interfaces;
+using CollabSpaceAI.Application.Interfaces.Auth;
 using CollabSpaceAI.Application.Interfaces.TaskService;
 using CollabSpaceAI.Domain.Entities.App;
 using CollabSpaceAI.Infrastructure.Data;
+using CollabSpaceAI.Infrastructure.Seeding;
+using CollabSpaceAI.Infrastructure.Services;
+using CollabSpaceAI.Infrastructure.Services.Auth;
+using CollabSpaceAI.Infrastructure.Services.Profile;
 using CollabSpaceAI.Infrastructure.Services.TaskServices;
 using FluentValidation;
-using CollabSpaceAI.API.Middlewares;
-using CollabSpaceAI.Application.Interfaces.Auth;
-using CollabSpaceAI.Domain.Entities.App;
-using CollabSpaceAI.Infrastructure.Data;
-using CollabSpaceAI.Infrastructure.Seeding;
-using CollabSpaceAI.Infrastructure.Services.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
 using System.Text.Json.Serialization;
-using CollabSpaceAI.Application.Interfaces;
-using CollabSpaceAI.Infrastructure.Services;
-using CollabSpaceAI.API.Middlewares;
-using CollabSpaceAI.Infrastructure.Services.Profile;
+using System.Threading.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
+builder.Services.AddControllers().AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
@@ -94,6 +92,57 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+//RateLimiting
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = 429;
+    options.AddFixedWindowLimiter("FixedPolicy", limiter =>
+    {
+        limiter.PermitLimit = 5;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+        limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiter.AutoReplenishment = true;
+    });
+
+    options.AddFixedWindowLimiter("LoginPolicy", limiter =>
+    {
+        limiter.PermitLimit = 5;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+        limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiter.AutoReplenishment = true;
+    });
+
+    options.AddFixedWindowLimiter("ForgotPasswordPolicy", limiter =>
+    {
+        limiter.PermitLimit = 3;
+        limiter.Window = TimeSpan.FromMinutes(5);
+        limiter.QueueLimit = 0;
+        limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiter.AutoReplenishment = true;
+    });
+
+    options.AddFixedWindowLimiter("ResetPasswordPolicy", limiter =>
+    {
+        limiter.PermitLimit = 3;
+        limiter.Window = TimeSpan.FromMinutes(5);
+        limiter.QueueLimit = 0;
+        limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiter.AutoReplenishment = true;
+    });
+
+    options.AddFixedWindowLimiter("ChangePasswordPolicy", limiter =>
+    {
+        limiter.PermitLimit = 3;
+        limiter.Window = TimeSpan.FromMinutes(5);
+        limiter.QueueLimit = 0;
+        limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiter.AutoReplenishment = true;
+    });
+});
+
+
 // Services
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -135,7 +184,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRouting();
+
 app.UseAuthentication();
+
+app.UseRateLimiter();
+
 app.UseAuthorization();
 
 app.MapControllers();

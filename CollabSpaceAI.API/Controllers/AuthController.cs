@@ -1,15 +1,15 @@
 ﻿using CollabSpaceAI.Application.DTOs.Auth;
 using CollabSpaceAI.Application.Interfaces.Auth;
-using CollabSpaceAI.Infrastructure.Services.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace CollabSpaceAI.API.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
-    public class AuthController : ControllerBase
+    [Route("api/[controller]")]
+     public class AuthController : ControllerBase
     {
         private readonly IAuthService authService;
         private readonly IGoogleAuthService googleAuthService;
@@ -21,6 +21,7 @@ namespace CollabSpaceAI.API.Controllers
 
         // POST api/Auth/Register
         [HttpPost("Register")]
+        [EnableRateLimiting("FixedPolicy")]
         public async Task<IActionResult> Register(RegisterDto dto)
         {
             var succeeded = await authService.RegisterAsync(dto);
@@ -33,6 +34,7 @@ namespace CollabSpaceAI.API.Controllers
 
         // POST api/Auth/Login
         [HttpPost("Login")]
+        [EnableRateLimiting("LoginPolicy")]
         public async Task<ActionResult<TokenDto>> Login(LoginDto dto)
         {
             var tokens = await authService.LoginAsync(dto);
@@ -45,6 +47,7 @@ namespace CollabSpaceAI.API.Controllers
 
         // POST api/Auth/Refresh
         [HttpPost("Refresh")]
+        [EnableRateLimiting("FixedPolicy")]
         public async Task<ActionResult<TokenDto>> Refresh(RefreshTokenDto dto)
         {
             var tokens = await authService.RefreshTokenAsync(dto);
@@ -58,6 +61,7 @@ namespace CollabSpaceAI.API.Controllers
         // POST api/Auth/Logout
         [Authorize]
         [HttpPost("Logout")]
+        [EnableRateLimiting("FixedPolicy")]
         public async Task<IActionResult> Logout()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -69,6 +73,7 @@ namespace CollabSpaceAI.API.Controllers
 
         // POST api/Auth/Forgot_Password
         [HttpPost("Forgot_Password")]
+        [EnableRateLimiting("ForgotPasswordPolicy")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
         {
             await authService.ForgotPasswordAsync(dto);
@@ -78,6 +83,7 @@ namespace CollabSpaceAI.API.Controllers
 
         // POST api/Auth/Reset_Password
         [HttpPost("Reset_Password")]
+        [EnableRateLimiting("ResetPasswordPolicy")]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
         {
             var result = await authService.ResetPasswordAsync(dto);
@@ -88,9 +94,8 @@ namespace CollabSpaceAI.API.Controllers
             return Ok(new { message = result.Message });
         }
 
-
-
         [HttpPost("Google_login")]
+        [EnableRateLimiting("FixedPolicy")]
         public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginDto dto)
         {
             var tokens = await googleAuthService.AuthenticateGoogleUserAsync(dto.IdToken);

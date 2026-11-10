@@ -3,6 +3,7 @@ using CollabSpaceAI.Application.DTOs.Users;
 using CollabSpaceAI.Application.Interfaces.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace CollabSpaceAI.API.Controllers
@@ -10,6 +11,7 @@ namespace CollabSpaceAI.API.Controllers
     [Route("api/admin/users")]
     [ApiController]
     [Authorize(Roles = "Admin")]
+    [EnableRateLimiting("FixedPolicy")]
     public class AdminUserController : ControllerBase
     {
         private readonly IAdminUserService adminUserService;
