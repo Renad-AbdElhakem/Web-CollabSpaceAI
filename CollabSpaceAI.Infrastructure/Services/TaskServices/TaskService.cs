@@ -6,7 +6,6 @@ using CollabSpaceAI.Domain.Entities.Projects;
 using CollabSpaceAI.Domain.Enums;
 using CollabSpaceAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.Internal;
 using System;
 using System.Collections.Generic;
 using System.Formats.Tar;
