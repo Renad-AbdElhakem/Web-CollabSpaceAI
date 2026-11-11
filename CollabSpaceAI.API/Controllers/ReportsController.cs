@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CollabSpaceAI.API.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
     [Route("api/reports")]
     [Authorize]
