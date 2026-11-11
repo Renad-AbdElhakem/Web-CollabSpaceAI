@@ -1,15 +1,18 @@
 ﻿
-using System.Security.Claims;
 using CollabSpaceAI.Application.DTOs.Meetings;
 using CollabSpaceAI.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Claims;
 
 namespace CollabSpaceAI.API.Controllers
 {
     [ApiController]
     [Route("api/meetings")]
     [Authorize]
+    [EnableRateLimiting("FixedPolicy")]
+
     public class AIMeetingSummaryController : ControllerBase
     {
         private readonly IAIMeetingSummaryService _summaryService;

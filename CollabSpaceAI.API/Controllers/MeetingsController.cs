@@ -2,6 +2,7 @@
 using CollabSpaceAI.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace CollabSpaceAI.API.Controllers
@@ -9,6 +10,7 @@ namespace CollabSpaceAI.API.Controllers
     [ApiController]
     [Route("api/meetings")]
     [Authorize]
+
     public class MeetingsController : ControllerBase
     {
         private readonly IMeetingService _meetingService;
