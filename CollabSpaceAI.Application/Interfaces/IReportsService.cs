@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+using CollabSpaceAI.Application.DTOs.Reports;
 
 namespace CollabSpaceAI.Application.Interfaces
 {
-    internal interface IReportsService
+    public interface IReportsService
     {
+        Task<List<TeamProductivityDto>>
+            GetTeamProductivityAsync(string currentUserId);
+
+        Task<List<MemberProductivityDto>> GetMemberProductivityAsync(string currentUserId);
     }
 }
