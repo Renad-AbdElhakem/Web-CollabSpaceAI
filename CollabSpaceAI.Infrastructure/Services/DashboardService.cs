@@ -8,29 +8,41 @@ namespace CollabSpaceAI.Infrastructure.Services
     public class DashboardService : IDashboardService
     {
         private readonly IDashboardRepository _dashboardRepository;
+        private readonly IUserRepository _userRepository;
+
 
         public DashboardService(
-            IDashboardRepository dashboardRepository)
+            IDashboardRepository dashboardRepository,
+            IUserRepository userRepository)
         {
             _dashboardRepository = dashboardRepository;
+            _userRepository = userRepository;
         }
 
-        public async Task<DashboardStatisticsDto> GetStatisticsAsync(
-            string currentUserId)
+
+        public async Task<DashboardStatisticsDto> GetStatisticsAsync(string currentUserId)
         {
             if (string.IsNullOrWhiteSpace(currentUserId))
             {
-                throw new UnauthorizedAccessException(
-                    "User is not authenticated.");
+                throw new UnauthorizedAccessException("User is not authenticated.");
             }
 
-            int totalProjects =
-                await _dashboardRepository
-                    .GetTotalProjectsAsync(currentUserId);
+            var user = await _userRepository.GetByIdAsync(currentUserId);
 
-            var tasks =
-                await _dashboardRepository
-                    .GetTasksAsync(currentUserId);
+            if (user == null || !user.IsActive || user.IsDeleted)
+            {
+                throw new UnauthorizedAccessException("User not found or inactive.");
+            }
+
+            bool isAdmin = user.Role == UserRole.Admin;
+
+            int totalProjects = await _dashboardRepository
+                .GetTotalProjectsAsync(currentUserId, isAdmin);
+
+            var tasks = await _dashboardRepository
+                .GetTasksAsync(currentUserId, isAdmin);
+
+
 
             int totalTasks = tasks.Count;
 

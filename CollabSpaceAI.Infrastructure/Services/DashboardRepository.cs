@@ -15,27 +15,41 @@ namespace CollabSpaceAI.Infrastructure.Services
             _context = context;
         }
 
-        public async Task<int> GetTotalProjectsAsync(
-            string currentUserId)
+
+
+        public async Task<int> GetTotalProjectsAsync(string currentUserId, bool isAdmin)
         {
-            return await _context.Set<Project>()
-                .AsNoTracking()
-                .Where(p => !p.IsDeleted)
-                .Where(p => p.ProjectTeams.Any(pt =>
-                    pt.Team.TeamMembers.Any(tm =>
-                        tm.UserId == currentUserId)))
-                .CountAsync();
+            var query = _context.Set<Project>().AsNoTracking().Where(p => !p.IsDeleted);
+            if (!isAdmin)
+            {
+                query = query.Where(p => p.ProjectTeams.Any(pt =>
+                    pt.Team.TeamMembers.Any(tm => tm.UserId == currentUserId)));
+            }
+            return await query.CountAsync();
         }
 
-        public async Task<List<TaskItem>> GetTasksAsync(string currentUserId)
+        public async Task<List<TaskItem>> GetTasksAsync(string currentUserId, bool isAdmin)
         {
-            return await _context.Set<TaskItem>()
+            var query = _context.Set<TaskItem>()
                 .AsNoTracking()
-                .Where(t => !t.IsDeleted && !t.Project.IsDeleted)
-                .Where(t => t.Project.ProjectTeams.Any(pt =>
-                    pt.Team.TeamMembers.Any(tm =>
-                        tm.UserId == currentUserId)))
-                .ToListAsync();
+                .Where(t =>
+                    !t.IsDeleted &&
+                    !t.Project.IsDeleted);
+
+            if (!isAdmin)
+            {
+                query = query.Where(t =>
+                    t.Project.ProjectTeams.Any(pt =>
+                        pt.Team.TeamMembers.Any(tm =>
+                            tm.UserId == currentUserId)));
+            }
+
+            return await query.ToListAsync();
         }
     }
+    
 }
+
+        
+       
+

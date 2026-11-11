@@ -19,8 +19,7 @@ namespace CollabSpaceAI.Infrastructure.Services
             _reportsRepository = reportsRepository;
         }
 
-        public async Task<List<TeamProductivityDto>>
-            GetTeamProductivityAsync(string currentUserId)
+        public async Task<List<TeamProductivityDto>> GetTeamProductivityAsync(string currentUserId)
         {
             ValidateUser(currentUserId);
 
@@ -61,8 +60,7 @@ namespace CollabSpaceAI.Infrastructure.Services
                 .ToList();
         }
 
-        public async Task<List<MemberProductivityDto>>
-            GetMemberProductivityAsync(string currentUserId)
+        public async Task<List<MemberProductivityDto>> GetMemberProductivityAsync(string currentUserId)
         {
             ValidateUser(currentUserId);
 
@@ -83,9 +81,7 @@ namespace CollabSpaceAI.Infrastructure.Services
                     return new MemberProductivityDto
                     {
                         UserId = group.Key,
-                        UserName =
-                            group.First().AssignedTo.UserName
-                            ?? group.Key,
+                        UserName = group.First().AssignedTo?.UserName ?? "Unassigned",
 
                         TotalTasks = total,
                         CompletedTasks = completed,
@@ -105,8 +101,7 @@ namespace CollabSpaceAI.Infrastructure.Services
                 .ToList();
         }
 
-        private static double CalculateRate(
-            int completed, int total)
+        private static double CalculateRate(int completed, int total)
         {
             if (total == 0)
                 return 0;
@@ -119,8 +114,7 @@ namespace CollabSpaceAI.Infrastructure.Services
         {
             if (string.IsNullOrWhiteSpace(currentUserId))
             {
-                throw new UnauthorizedAccessException(
-                    "User is not authenticated.");
+                throw new UnauthorizedAccessException("User is not authenticated.");
             }
         }
     }
