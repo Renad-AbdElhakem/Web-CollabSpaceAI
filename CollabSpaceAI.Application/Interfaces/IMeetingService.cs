@@ -14,5 +14,5 @@ namespace CollabSpaceAI.Application.Interfaces
 
         Task<IEnumerable<MeetingResponseDto>> GetProjectMeetingsAsync(int projectId,string currentUserId);
     
-}
+    }
 }
