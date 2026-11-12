@@ -85,7 +85,6 @@ builder.Services.AddAuthentication(options =>
 {
     var secretKey = builder.Configuration.GetValue<string>("SecretKey");
     var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!));
-
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
@@ -94,6 +93,20 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = false,
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
+    };
+    // <--- Read the token from the SignalR query string
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/ChatMessage"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
     };
 });
 

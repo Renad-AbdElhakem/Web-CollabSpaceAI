@@ -1,15 +1,18 @@
 ﻿using CollabSpaceAI.Application.DTOs.TaskDtos;
 using CollabSpaceAI.Application.Interfaces.TaskService;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.Security.Claims;
 
 namespace CollabSpaceAI.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class TaskController : ControllerBase
     {
         private readonly ITaskService _taskService;
@@ -77,6 +80,18 @@ namespace CollabSpaceAI.API.Controllers
             return result.IsSuccess ? Ok(result) : NotFound(result.ErrorMessages);
         }
 
+        [HttpGet("my-tasks")]
+        public async Task<IActionResult> GetMyTasks()
+        {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId))
+                return Unauthorized();
+
+            var filterDto = new FilterTaskItemDto { AssignedToId = currentUserId };
+            var result = await _taskService.FilterTaskItemAsync(filterDto);
+            return Ok(result);
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetByIdAsync(int id)
         {
@@ -92,9 +107,16 @@ namespace CollabSpaceAI.API.Controllers
         }
 
         [HttpPatch("Complete/{taskId}")]
-        public async Task<IActionResult> DeleteTask(int taskId, [FromQuery] string UpdatedBy)
+        public async Task<IActionResult> CompleteTask(int taskId, [FromQuery] string updatedBy)
         {
-            var result = await _taskService.CompleteTaskAsync(taskId, UpdatedBy);
+            var result = await _taskService.CompleteTaskAsync(taskId, updatedBy);
+            return result.IsSuccess ? Ok(result) : NotFound(result.ErrorMessages);
+        }
+
+        [HttpDelete("{taskId}")]
+        public async Task<IActionResult> DeleteTask(int taskId, [FromQuery] string deletedBy)
+        {
+            var result = await _taskService.DeleteTaskAsync(taskId, deletedBy);
             return result.IsSuccess ? Ok(result) : NotFound(result.ErrorMessages);
         }
 

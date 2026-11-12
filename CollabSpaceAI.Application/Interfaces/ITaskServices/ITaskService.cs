@@ -19,6 +19,7 @@ namespace CollabSpaceAI.Application.Interfaces.TaskService
         Task<GeneralResponse<TaskItemDto>?> GetByIdAsync(int taskId);
         Task<List<TaskItemDto>> GetAllAsync();
         Task<GeneralResponse<string>> CompleteTaskAsync(int taskId, string deletedBy);
+        Task<GeneralResponse<string>> DeleteTaskAsync(int taskId, string deletedBy);
         Task<GeneralResponse<string>> DeleteTaskFileAsync(int taskFileId);
     }
 }
