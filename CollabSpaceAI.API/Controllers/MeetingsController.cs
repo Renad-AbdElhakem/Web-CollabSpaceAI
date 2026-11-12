@@ -104,5 +104,41 @@ namespace CollabSpaceAI.API.Controllers
             await _meetingService.UpdateMeetingStatusAsync(meetingId, status, currentUserId);
             return Ok(new { message = $"Meeting status updated to {status}." });
         }
+
+
+
+        [HttpGet("{meetingId}")]
+        public async Task<IActionResult> GetMeetingById(int meetingId)
+        {
+            var currentUserId =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(currentUserId))
+                return Unauthorized();
+
+            var meeting = await _meetingService
+                .GetMeetingByIdAsync(meetingId, currentUserId);
+
+            if (meeting == null)
+                return NotFound("Meeting not found.");
+
+            return Ok(meeting);
+        }
+
+        [HttpGet("project/{projectId}")]
+        public async Task<IActionResult> GetProjectMeetings(int projectId)
+        {
+            var currentUserId =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(currentUserId))
+                return Unauthorized();
+
+            var meetings = await _meetingService
+                .GetProjectMeetingsAsync(projectId, currentUserId);
+
+            return Ok(meetings);
+        }
+
     }
 }

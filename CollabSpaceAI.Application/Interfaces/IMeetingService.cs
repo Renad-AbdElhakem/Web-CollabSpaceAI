@@ -10,6 +10,9 @@ namespace CollabSpaceAI.Application.Interfaces
         Task CancelMeetingAsync(int meetingId, string currentUserId);
         Task RescheduleMeetingAsync(int meetingId, RescheduleMeetingDto dto, string currentUserId);
         Task UpdateMeetingStatusAsync(int meetingId,MeetingStatus status, string currentUserId);
+        Task<MeetingResponseDto?> GetMeetingByIdAsync(int meetingId,string currentUserId);
 
-    }
+        Task<IEnumerable<MeetingResponseDto>> GetProjectMeetingsAsync(int projectId,string currentUserId);
+    
+}
 }

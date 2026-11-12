@@ -322,5 +322,72 @@ namespace CollabSpaceAI.Infrastructure.Services
         }
 
 
+        public async Task<MeetingResponseDto?> GetMeetingByIdAsync(
+            int meetingId,
+            string currentUserId)
+        {
+            var user = await _userRepository.GetByIdAsync(currentUserId);
+
+            if (user == null || !user.IsActive || user.IsDeleted)
+            {
+                throw new UnauthorizedAccessException(
+                    "User not found or inactive.");
+            }
+
+            bool isAdmin = user.Role == UserRole.Admin;
+
+            var meeting = await _meetingRepository
+                .GetMeetingForUserAsync(
+                    meetingId, currentUserId, isAdmin);
+
+            if (meeting == null)
+            {
+                return null;
+            }
+
+            return MapMeeting(meeting);
+        }
+
+        public async Task<IEnumerable<MeetingResponseDto>>
+            GetProjectMeetingsAsync(
+                int projectId,
+                string currentUserId)
+        {
+            var user = await _userRepository.GetByIdAsync(currentUserId);
+
+            if (user == null || !user.IsActive || user.IsDeleted)
+            {
+                throw new UnauthorizedAccessException(
+                    "User not found or inactive.");
+            }
+
+            bool isAdmin = user.Role == UserRole.Admin;
+
+            var meetings = await _meetingRepository
+                .GetProjectMeetingsForUserAsync(
+                    projectId, currentUserId, isAdmin);
+
+            return meetings.Select(MapMeeting).ToList();
+        }
+
+        private static MeetingResponseDto MapMeeting(Meeting meeting)
+        {
+            return new MeetingResponseDto
+            {
+                Id = meeting.Id,
+                Title = meeting.Title,
+                Description = meeting.Description,
+                Date = meeting.Date,
+                StartTime = meeting.StartTime,
+                EndTime = meeting.EndTime,
+                Status = meeting.Status,
+                MeetingLink = meeting.MeetingLink,
+                Notes = meeting.Notes,
+                ProjectId = meeting.ProjectId,
+                CreatedByUserId = meeting.CreatedByUserId
+            };
+        }
+
+
     }
 }

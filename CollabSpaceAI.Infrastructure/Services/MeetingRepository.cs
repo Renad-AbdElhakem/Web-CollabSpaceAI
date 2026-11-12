@@ -42,5 +42,54 @@ namespace CollabSpaceAI.Infrastructure.Services
         {
             await _context.Set<MeetingSummary>().AddAsync(summary);
         }
+
+
+
+        public async Task<Meeting?> GetMeetingForUserAsync(
+            int meetingId,
+            string currentUserId,
+            bool isAdmin)
+        {
+            var query = _context.Set<Meeting>()
+                .AsNoTracking()
+                .Where(m => !m.IsDeleted && !m.Project.IsDeleted);
+
+            if (!isAdmin)
+            {
+                query = query.Where(m =>
+                    m.Project.ProjectTeams.Any(pt =>
+                        pt.Team.TeamMembers.Any(tm =>
+                            tm.UserId == currentUserId)));
+            }
+
+            return await query.FirstOrDefaultAsync(m => m.Id == meetingId);
+        }
+
+        public async Task<List<Meeting>> GetProjectMeetingsForUserAsync(
+            int projectId,
+            string currentUserId,
+            bool isAdmin)
+        {
+            var query = _context.Set<Meeting>()
+                .AsNoTracking()
+                .Where(m =>
+                    !m.IsDeleted &&
+                    !m.Project.IsDeleted &&
+                    m.ProjectId == projectId);
+
+            if (!isAdmin)
+            {
+                query = query.Where(m =>
+                    m.Project.ProjectTeams.Any(pt =>
+                        pt.Team.TeamMembers.Any(tm =>
+                            tm.UserId == currentUserId)));
+            }
+
+            return await query
+                .OrderBy(m => m.Date)
+                .ThenBy(m => m.StartTime)
+                .ToListAsync();
+        }
+
     }
 }
