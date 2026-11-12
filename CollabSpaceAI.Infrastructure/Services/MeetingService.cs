@@ -260,5 +260,67 @@ namespace CollabSpaceAI.Infrastructure.Services
             await _unitOfWork.SaveChangesAsync();
         }
 
+
+        public async Task UpdateMeetingStatusAsync(int meetingId,MeetingStatus status,string currentUserId)
+        {
+            if (string.IsNullOrWhiteSpace(currentUserId))
+            {
+                throw new UnauthorizedAccessException(
+                    "User is not authenticated.");
+            }
+
+            if (meetingId <= 0)
+            {
+                throw new ArgumentException(
+                    "Invalid meeting ID.");
+            }
+
+            if (status != MeetingStatus.OnGoing &&
+                status != MeetingStatus.Completed)
+            {
+                throw new ArgumentException(
+                    "Only OnGoing or Completed status is allowed.");
+            }
+
+            var meeting = await _meetingRepository
+                .GetByIdAsync(meetingId);
+
+            if (meeting == null)
+            {
+                throw new KeyNotFoundException(
+                    "Meeting not found.");
+            }
+
+            if (meeting.CreatedByUserId != currentUserId)
+            {
+                throw new UnauthorizedAccessException(
+                    "Only the meeting creator can update its status.");
+            }
+
+            if (meeting.Status == MeetingStatus.Cancelled)
+            {
+                throw new InvalidOperationException(
+                    "Cancelled meetings cannot be updated.");
+            }
+
+            if (meeting.Status == MeetingStatus.Completed)
+            {
+                throw new InvalidOperationException(
+                    "Completed meetings cannot be updated.");
+            }
+
+            if (status == MeetingStatus.Completed &&
+                meeting.Status != MeetingStatus.OnGoing)
+            {
+                throw new InvalidOperationException(
+                    "Meeting must be ongoing before completion.");
+            }
+
+            meeting.Status = status;
+
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+
     }
 }

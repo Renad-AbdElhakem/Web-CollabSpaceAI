@@ -1,5 +1,6 @@
 ﻿using CollabSpaceAI.Application.DTOs.Meetings;
 using CollabSpaceAI.Application.Interfaces;
+using CollabSpaceAI.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -93,6 +94,15 @@ namespace CollabSpaceAI.API.Controllers
             await _meetingService.RescheduleMeetingAsync(meetingId, dto, currentUserId);
 
             return Ok("Meeting rescheduled successfully.");
+        }
+
+        [HttpPatch("{meetingId}/status")]
+        public async Task<IActionResult> UpdateMeetingStatus(int meetingId, [FromQuery] MeetingStatus status)
+        {
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(currentUserId)) return Unauthorized("User is not authenticated.");
+            await _meetingService.UpdateMeetingStatusAsync(meetingId, status, currentUserId);
+            return Ok(new { message = $"Meeting status updated to {status}." });
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using CollabSpaceAI.Application.DTOs.Meetings;
+using CollabSpaceAI.Domain.Enums;
 
 namespace CollabSpaceAI.Application.Interfaces
 {
@@ -8,8 +9,7 @@ namespace CollabSpaceAI.Application.Interfaces
         Task<bool> InviteParticipantsAsync(int meetingId, InviteMeetingParticipantsDto dto, string currentUserId);
         Task CancelMeetingAsync(int meetingId, string currentUserId);
         Task RescheduleMeetingAsync(int meetingId, RescheduleMeetingDto dto, string currentUserId);
-
-
+        Task UpdateMeetingStatusAsync(int meetingId,MeetingStatus status, string currentUserId);
 
     }
 }
