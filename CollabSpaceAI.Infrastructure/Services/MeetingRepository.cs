@@ -42,5 +42,13 @@ namespace CollabSpaceAI.Infrastructure.Services
         {
             await _context.Set<MeetingSummary>().AddAsync(summary);
         }
+
+
+        public async Task<MeetingSummary?> GetSummaryByMeetingIdAsync(int meetingId)
+        {
+            return await _context.Set<MeetingSummary>()
+                .FirstOrDefaultAsync(s => s.MeetingId == meetingId);
+        }
+
     }
 }

@@ -58,18 +58,27 @@ namespace CollabSpaceAI.Infrastructure.Services
             var aiResult = await _aiService.GenerateMeetingSummaryAsync(dto.Notes);
 
 
-            var summary = new MeetingSummary
+
+
+            var summary = await _meetingRepository
+                .GetSummaryByMeetingIdAsync(meetingId);
+
+            if (summary == null)
             {
-                MeetingId = meetingId,
-                Summary = aiResult.Summary,
-                Decisions = aiResult.Decisions,
-                NextSteps = aiResult.NextSteps,
-                Risks = aiResult.Risks,
-                ActionItems = aiResult.ActionItems
-            };
+                summary = new MeetingSummary
+                {
+                    MeetingId = meetingId
+                };
 
+                await _meetingRepository.AddMeetingSummaryAsync(summary);
+            }
 
-            await _meetingRepository.AddMeetingSummaryAsync(summary);
+            summary.Summary = aiResult.Summary;
+            summary.Decisions = aiResult.Decisions;
+            summary.NextSteps = aiResult.NextSteps;
+            summary.Risks = aiResult.Risks;
+            summary.ActionItems = aiResult.ActionItems;
+
             await _unitOfWork.SaveChangesAsync();
 
 
