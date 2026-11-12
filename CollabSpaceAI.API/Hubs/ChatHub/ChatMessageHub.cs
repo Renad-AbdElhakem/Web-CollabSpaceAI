@@ -112,29 +112,29 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
             });
         }
 
-        [HubMethodName("Readmessage")]
-        public async Task ReadMessage(int messageId)
-        {
-            var userId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        //[HubMethodName("Readmessage")]
+        //public async Task ReadMessage(int messageId)
+        //{
+        //    var userId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var message = await _dbContext.MessageReadReceipts.Include(cm => cm.Message)
-                         .FirstOrDefaultAsync(m => m.MessageId == messageId && m.UserId == userId);
+        //    var message = await _dbContext.MessageReadReceipts.Include(cm => cm.Message)
+        //                 .FirstOrDefaultAsync(m => m.MessageId == messageId && m.UserId == userId);
 
-            if (message == null) return;
+        //    if (message == null) return;
 
-            message.ReadAt = DateTime.UtcNow;
-            message.MessageStatus = Message_Status.Read;
+        //    message.ReadAt = DateTime.UtcNow;
+        //    message.MessageStatus = Message_Status.Read;
 
-            _dbContext.Update(message);
-            await _dbContext.SaveChangesAsync();
+        //    _dbContext.Update(message);
+        //    await _dbContext.SaveChangesAsync();
 
-            await Clients.User(message.Message.SenderId).SendAsync("MessageRead", new
-            {
-                MessageId = messageId,
-                ReaderId = userId,
-                ReadAt = message.ReadAt
-            });
-        }
+        //    await Clients.User(message.Message.SenderId).SendAsync("MessageRead", new
+        //    {
+        //        MessageId = messageId,
+        //        ReaderId = userId,
+        //        ReadAt = message.ReadAt
+        //    });
+        //}
         [HubMethodName("onlineusers")]
         public async Task OnlineUsers()
         {
@@ -151,7 +151,98 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
 
         }
 
+        [HubMethodName("readchat")]
+        public async Task ReadChat(string userId, int projectId, int page = 1, int pageSize = 20)
+        {
+            var currentUserId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+            if (page < 1) page = 1;
+            if (pageSize < 1 || pageSize > 50) pageSize = 20;
+
+            var messages = await _dbContext.ChatMessages
+                .Where(m => m.ProjectId == projectId &&
+                    m.MessageReadReceipts.Any(rec =>
+                        (rec.UserId == userId && m.SenderId == currentUserId) ||
+                        (rec.UserId == currentUserId && m.SenderId == userId)))
+                .OrderByDescending(m => m.SendDate)
+                .ThenByDescending(m => m.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(m => new ChatMessageDto
+                {
+                    Id = m.Id,
+                    Content = m.Content,
+                    SenderId = m.SenderId,
+                    SendDate = m.SendDate,
+                    Status = m.MessageReadReceipts.Select(r => r.MessageStatus).FirstOrDefault(),
+                    ReadAt = m.MessageReadReceipts.Select(r => r.ReadAt).FirstOrDefault(),
+                    Files = m.ChatFiles.Select(f => new ChatFileDto
+                    {
+                        Id = f.Id,
+                        Name = f.Name,
+                        Path = f.Path,
+                        Size = f.Size,
+                        UploadAt = f.UploadAt
+                    }).ToList()
+                })
+                .ToListAsync();
+
+            await Clients.Caller.SendAsync("UserChat", messages);
+        }
+
+        [HubMethodName("getchats")]
+        public async Task GetChats(int projectId)
+        {
+            var currentUserId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+           
+            var myMessages = await _dbContext.ChatMessages
+                .Where(m => m.ProjectId == projectId &&
+                    (m.SenderId == currentUserId ||
+                     m.MessageReadReceipts.Any(r => r.UserId == currentUserId)))
+                .OrderByDescending(m => m.SendDate)
+                .ThenByDescending(m => m.Id)
+                .Select(m => new
+                {
+                    m.Content,
+                    m.SendDate,
+                    OtherUserId = m.SenderId == currentUserId
+                        ? m.MessageReadReceipts.Select(r => r.UserId).First()
+                        : m.SenderId
+                })
+                .ToListAsync();
+
+          
+            var lastPerUser = myMessages
+                .GroupBy(m => m.OtherUserId)
+                .Select(g => g.First())
+                .ToList();
+
+            var ids = lastPerUser.Select(m => m.OtherUserId).ToList();
+            var names = await _dbContext.Users
+                .Where(u => ids.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.UserName);
+
+           
+            var unread = await _dbContext.MessageReadReceipts
+                .Where(r => r.UserId == currentUserId &&
+                            r.MessageStatus != Message_Status.Read &&
+                            r.Message.ProjectId == projectId)
+                .GroupBy(r => r.Message.SenderId)
+                .Select(g => new { SenderId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.SenderId, x => x.Count);
+
+            var chats = lastPerUser.Select(m => new ChatListItemDto
+            {
+                UserId = m.OtherUserId,
+                UserName = names.GetValueOrDefault(m.OtherUserId),
+                LastMessage = m.Content,
+                LastMessageDate = m.SendDate,
+                UnreadCount = unread.GetValueOrDefault(m.OtherUserId)
+            }).ToList();
+
+            await Clients.Caller.SendAsync("UserChats", chats);
+        }
 
 
         public override async Task OnConnectedAsync()
