@@ -17,6 +17,7 @@ namespace CollabSpaceAI.Infrastructure.Services.Profile
             context = _context;
         }
 
+        //GetProfile
         public async Task<ProfileDto?> GetProfileAsync(string userId)
         {
             var user = await userManager.FindByIdAsync(userId);
@@ -41,6 +42,7 @@ namespace CollabSpaceAI.Infrastructure.Services.Profile
             return new ProfileDto
             {
                 Id = user.Id,
+                FullName = user.FullName,
                 UserName = user.UserName ?? string.Empty,
                 Email = user.Email ?? string.Empty,
                 JobTitle = user.JobTitle,
@@ -50,14 +52,15 @@ namespace CollabSpaceAI.Infrastructure.Services.Profile
                 Role = user.Role.ToString(),
                 Teams = teams,
 
-                 Stats = new ProfileStatsDto
-                 {
-                     CompletedTasks = completedTasks,
-                     TotalTasks = totalTasks
-                 }
+                Stats = new ProfileStatsDto
+                {
+                    CompletedTasks = completedTasks,
+                    TotalTasks = totalTasks
+                }
             };
         }
 
+        //UpdateProfile
         public async Task<(bool Success, string Message)> UpdateProfileAsync(string userId, UpdateProfileDto dto)
         {
             var user = await userManager.FindByIdAsync(userId);
@@ -91,6 +94,7 @@ namespace CollabSpaceAI.Infrastructure.Services.Profile
                     return (false, string.Join(" ", emailResult.Errors.Select(e => e.Description)));
             }
 
+            user.FullName = dto.FullName;
             user.JobTitle = dto.JobTitle;
             user.YearsOfExperience = dto.YearsOfExperience;
             user.PhoneNumber = dto.PhoneNumber;
@@ -106,6 +110,7 @@ namespace CollabSpaceAI.Infrastructure.Services.Profile
             return (true, "Profile updated successfully.");
         }
 
+        //ChangePassword
         public async Task<(bool Success, string Message)> ChangePasswordAsync(string userId, ChangePasswordDto dto)
         {
             var user = await userManager.FindByIdAsync(userId);

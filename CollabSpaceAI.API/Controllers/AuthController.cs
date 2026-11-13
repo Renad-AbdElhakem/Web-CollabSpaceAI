@@ -24,11 +24,11 @@ namespace CollabSpaceAI.API.Controllers
         [EnableRateLimiting("FixedPolicy")]
         public async Task<IActionResult> Register(RegisterDto dto)
         {
-            var succeeded = await authService.RegisterAsync(dto);
+            var (succeeded, errors) = await authService.RegisterAsync(dto);
 
             if (!succeeded)
-                return BadRequest(new { message = "Registration failed. User name or email may already exist, or the password is too weak." });
-
+                return BadRequest(new { message = "Registration failed.", errors });
+            
             return Ok(new { message = "Registered successfully." });
         }
 
@@ -40,7 +40,7 @@ namespace CollabSpaceAI.API.Controllers
             var tokens = await authService.LoginAsync(dto);
 
             if (tokens == null)
-                return Unauthorized(new { message = "Invalid user name/email or password." });
+                return Unauthorized(new { message = "Invalid user email or password." });
 
             return Ok(tokens);
         }

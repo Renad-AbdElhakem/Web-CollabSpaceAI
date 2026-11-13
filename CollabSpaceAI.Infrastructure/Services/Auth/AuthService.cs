@@ -21,18 +21,19 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
             configuration = _configuration;
             logger = _logger;
         }
+      
         // Register
-        public async Task<bool> RegisterAsync(RegisterDto registerDto)
+        public async Task<(bool Succeeded, IEnumerable<string> Errors)> RegisterAsync(RegisterDto registerDto)
         {
-            var existingUserName = await userManager.FindByNameAsync(registerDto.UserName);
-            if (existingUserName != null) return false;
-
             var existingEmail = await userManager.FindByEmailAsync(registerDto.Email);
-            if (existingEmail != null) return false;
+
+            if (existingEmail != null)
+                return (false, new[] { "Email is already registered." });
 
             var user = new ApplicationUser
             {
-                UserName = registerDto.UserName,
+                FullName = registerDto.FullName,
+                UserName = registerDto.Email,
                 Email = registerDto.Email,
                 PhoneNumber = registerDto.PhoneNumber,
                 JobTitle = registerDto.JobTitle,
@@ -43,14 +44,16 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
 
             var result = await userManager.CreateAsync(user, registerDto.Password);
 
-            return result.Succeeded;
-        }
+            if (!result.Succeeded)
+                return (false, result.Errors.Select(e => e.Description));
 
+            return (true, Enumerable.Empty<string>());
+        }
+      
         // Login
         public async Task<TokenDto?> LoginAsync(LoginDto loginDto)
         {
-            var user = await userManager.FindByNameAsync(loginDto.UserNameOrEmail)
-                       ?? await userManager.FindByEmailAsync(loginDto.UserNameOrEmail);
+            var user = await userManager.FindByEmailAsync(loginDto.Email);
 
             if (user == null) return null;
 

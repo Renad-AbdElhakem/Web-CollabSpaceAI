@@ -6,7 +6,7 @@ namespace CollabSpaceAI.Application.DTOs.Auth
     public class ChangeRoleDto
     {
         [Required(ErrorMessage = "Role is required.")]
-        [EnumDataType(typeof(UserRole), ErrorMessage = "Role must be Admin, ProjectManager or TeamMember.")]
+        [EnumDataType(typeof(UserRole), ErrorMessage = "Invalid user role.")]
         public UserRole Role { get; set; }
     }
 }

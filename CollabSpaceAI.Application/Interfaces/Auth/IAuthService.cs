@@ -4,8 +4,7 @@ namespace CollabSpaceAI.Application.Interfaces.Auth
 {
     public interface IAuthService
     {
-        Task<bool> RegisterAsync(RegisterDto registerDto);
-
+        Task<(bool Succeeded, IEnumerable<string> Errors)> RegisterAsync(RegisterDto registerDto);
         Task<TokenDto?> LoginAsync(LoginDto loginDto);
 
         Task<TokenDto?> RefreshTokenAsync(RefreshTokenDto refreshTokenDto);

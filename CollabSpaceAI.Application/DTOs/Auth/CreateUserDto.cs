@@ -6,14 +6,19 @@ namespace CollabSpaceAI.Application.DTOs.Users
 {
     public class CreateUserDto
     {
-        [Required(ErrorMessage = "User name is required.")]
-        [StringLength(50, MinimumLength = 3, ErrorMessage = "User name must be between 3 and 50 characters.")]
-        [RegularExpression(@"^[a-zA-Z0-9._-]+$", ErrorMessage = "User name can contain only letters, numbers, '.', '_' and '-' (no spaces).")]
-        public string UserName { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Full name is required.")]
+        [StringLength(150, MinimumLength = 3, ErrorMessage = "Full name must be between 3 and 150 characters.")]
+        [RegularExpression(@"^[^\s]+(?: [^\s]+)*$", ErrorMessage = "Full name cannot start or end with spaces or contain consecutive spaces.")]
+        public string FullName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Email is required.")]
         [EmailAddress(ErrorMessage = "Email format is invalid.")]
         public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Phone number is required.")]
+        [StringLength(15, MinimumLength = 10, ErrorMessage = "Phone number must be between 10 and 15 characters.")]
+        [RegularExpression(@"^(\+?[1-9]\d{8,13}|0\d{10})$", ErrorMessage = "Please enter a valid phone number with an optional country code.")]
+        public string PhoneNumber { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Password is required.")]
         [MinLength(6, ErrorMessage = "Password must be at least 6 characters.")]
@@ -25,7 +30,11 @@ namespace CollabSpaceAI.Application.DTOs.Users
         [Range(0, 60, ErrorMessage = "Years of experience must be between 0 and 60.")]
         public int YearsOfExperience { get; set; }
 
-        [EnumDataType(typeof(UserRole), ErrorMessage = "Role must be ProjectManager or TeamMember.")]
+        [Url(ErrorMessage = "Profile picture URL is invalid.")]
+        [StringLength(500, ErrorMessage = "Profile picture URL must not exceed 500 characters.")]
+        public string? ProfilePictureUrl { get; set; }
+
+        [EnumDataType(typeof(UserRole), ErrorMessage = "Invalid user role.")]
         [DefaultValue(UserRole.TeamMember)]
         public UserRole Role { get; set; } = UserRole.TeamMember;
     }

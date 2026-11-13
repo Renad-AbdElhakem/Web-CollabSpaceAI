@@ -15,7 +15,6 @@ namespace CollabSpaceAI.API.Controllers
     public class AdminUserController : ControllerBase
     {
         private readonly IAdminUserService adminUserService;
-
         public AdminUserController(IAdminUserService _adminUserService)
         {
             adminUserService = _adminUserService;
@@ -54,12 +53,12 @@ namespace CollabSpaceAI.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(CreateUserDto dto)
         {
-            var result = await adminUserService.CreateUserAsync(dto, CurrentUserId);
+            var (succeeded, errors) = await adminUserService.CreateUserAsync(dto, CurrentUserId);
 
-            if (!result.Success)
-                return BadRequest(new { message = result.Message });
+            if (!succeeded)
+                return BadRequest(new { message = "User creation failed.", errors });
 
-            return Ok(new { message = result.Message });
+            return Ok(new { message = "User created successfully." });
         }
 
         // PUT api/admin/users/{id}/role

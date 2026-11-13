@@ -3,6 +3,7 @@ namespace CollabSpaceAI.Domain.Entities.App
 {
     public class ApplicationUser : IdentityUser
     {
+        public string FullName { get; set; } = string.Empty;
         public string? JobTitle { get; set; }
         public int YearsOfExperience { get; set; }
         public UserRole Role { get; set; }

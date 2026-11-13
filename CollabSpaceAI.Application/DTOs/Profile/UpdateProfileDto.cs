@@ -4,6 +4,11 @@ namespace CollabSpaceAI.Application.DTOs.Profile
 {
     public class UpdateProfileDto
     {
+        [Required(ErrorMessage = "Full name is required.")]
+        [StringLength(150, MinimumLength = 3, ErrorMessage = "Full name must be between 3 and 150 characters.")]
+        [RegularExpression(@"^[^\s]+(?: [^\s]+)*$", ErrorMessage = "Full name cannot start or end with spaces or contain consecutive spaces.")]
+        public string FullName { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "User name is required.")]
         [StringLength(50, MinimumLength = 3, ErrorMessage = "User name must be between 3 and 50 characters.")]
         [RegularExpression(@"^[a-zA-Z0-9._-]+$", ErrorMessage = "User name can contain only letters, numbers, '.', '_' and '-' (no spaces).")]

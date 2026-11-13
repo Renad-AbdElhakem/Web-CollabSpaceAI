@@ -1,8 +1,9 @@
-﻿using Google.Apis.Auth;
+﻿using CollabSpaceAI.Application.DTOs.Auth;
 using CollabSpaceAI.Application.Interfaces.Auth;
-using CollabSpaceAI.Application.DTOs.Auth;
 using CollabSpaceAI.Domain.Enums;
+using Google.Apis.Auth;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 
 namespace CollabSpaceAI.Infrastructure.Services.Auth
 {
@@ -10,11 +11,13 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ITokenService _tokenService;
+        private readonly IConfiguration _configuration;
 
-        public GoogleAuthService(UserManager<ApplicationUser> userManager, ITokenService tokenService)
+        public GoogleAuthService(UserManager<ApplicationUser> userManager, ITokenService tokenService, IConfiguration configuration)
         {
             _userManager = userManager;
             _tokenService = tokenService;
+            _configuration = configuration;
         }
 
         public async Task<TokenDto?> AuthenticateGoogleUserAsync(string idToken)
@@ -22,7 +25,12 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
             GoogleJsonWebSignature.Payload payload;
             try
             {
-                payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
+                var settings = new GoogleJsonWebSignature.ValidationSettings
+                {
+                    Audience = new[] { _configuration["Authentication:Google:ClientId"] }
+                };
+
+                payload = await GoogleJsonWebSignature.ValidateAsync(idToken, settings);
             }
             catch
             {
@@ -34,6 +42,7 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
             {
                 user = new ApplicationUser
                 {
+                    FullName = payload.Name,
                     UserName = payload.Email.Split('@')[0] + "_" + Guid.NewGuid().ToString()[..4],
                     Email = payload.Email,
                     EmailConfirmed = true,

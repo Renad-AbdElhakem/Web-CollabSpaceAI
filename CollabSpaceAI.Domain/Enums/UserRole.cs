@@ -2,9 +2,9 @@
 {
     public enum UserRole
     {
-        Admin,
-        ProjectManager,
-        TeamMember
-    }
+        Admin = 0,
+        ProjectManager = 1,
+        TeamMember = 2
 
+    }
 }

@@ -9,6 +9,10 @@ namespace CollabSpaceAI.Infrastructure.Persistence.Configurations.App
                 table.HasCheckConstraint("CK_AspNetUsers_YearsOfExperience", "[YearsOfExperience] >= 0");
             });
 
+            builder.Property(x => x.FullName)
+                   .HasMaxLength(150)
+                   .IsRequired();
+
             builder.Property(x => x.JobTitle)
                    .HasMaxLength(100);
 
