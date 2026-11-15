@@ -14,6 +14,5 @@ namespace CollabSpaceAI.Application.DTOs.Chat
         public int ProjectId { get; set; }
         public string ReceiverId { get; set; }
         public string? Content { get; set; } 
-        public List<IFormFile> ChatUploadedFiles { get; set; } = new List<IFormFile>(); 
     }
 }

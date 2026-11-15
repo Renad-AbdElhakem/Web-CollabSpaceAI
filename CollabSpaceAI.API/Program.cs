@@ -5,6 +5,7 @@ using CollabSpaceAI.Application.AutoMappers.ChatMessageAutoMapper;
 using CollabSpaceAI.Application.AutoMappers.TaskAutoMaper;
 using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Application.Interfaces.Auth;
+using CollabSpaceAI.Application.Interfaces.IChatServices;
 using CollabSpaceAI.Application.Interfaces.TaskService;
 using CollabSpaceAI.Domain.Entities.App;
 using CollabSpaceAI.Domain.Entities.App;
@@ -13,6 +14,7 @@ using CollabSpaceAI.Infrastructure.Data;
 using CollabSpaceAI.Infrastructure.Seeding;
 using CollabSpaceAI.Infrastructure.Services;
 using CollabSpaceAI.Infrastructure.Services.Auth;
+using CollabSpaceAI.Infrastructure.Services.ChatService;
 using CollabSpaceAI.Infrastructure.Services.TaskServices;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -64,7 +66,6 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<ChatMessageProfile>();
 });
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
-builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(option =>
 {
     option.Password.RequiredUniqueChars = 3;
@@ -111,6 +112,9 @@ builder.Services.AddAuthentication(options =>
 });
 
 // Services
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<IChatFileService,ChatFileService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 //builder.Services.AddScoped<IEmailService, EmailService>();

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using CollabSpaceAI.Application.DTOs.Chat;
 using CollabSpaceAI.Application.DTOs.TaskDtos;
+using CollabSpaceAI.Application.Interfaces.IChatServices;
 using CollabSpaceAI.Domain.Entities.Chat;
 using CollabSpaceAI.Domain.Entities.File;
 using CollabSpaceAI.Domain.Enums;
@@ -18,97 +19,34 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
     public class ChatMessageHub : Hub
     {
         private readonly CollabSpaceAIDbContext _dbContext;
+        private readonly IChatService _chatService;
         private readonly IMapper _mapper;
 
-        public ChatMessageHub(CollabSpaceAIDbContext dbContext, IMapper mapper)
+        public ChatMessageHub(CollabSpaceAIDbContext dbContext, IChatService chatService,IMapper mapper)
         {
             _dbContext = dbContext;
+           _chatService = chatService;
             _mapper = mapper;
         }
+
         [HubMethodName("sendmessage")]
-        public async Task SendMessage(SendChatMessageDto sendChatDto)
+        public async Task SendMessage(SendChatMessageDto dto)
         {
-            var senderId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var senderId = Context.User!.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-            if (string.IsNullOrWhiteSpace(sendChatDto.Content) &&
-                (sendChatDto.ChatUploadedFiles == null || !sendChatDto.ChatUploadedFiles.Any()))
+            var result = await _chatService.SaveMessageAsync(senderId, dto);
+
+            if (!result.IsSuccess)
             {
-                await Clients.Caller.SendAsync("ValidationError", new
-                {
-                    Message = "Message must contain text or at least one file"
-                });
+                await Clients.Caller.SendAsync("ValidationError", new { Message = result.ErrorMessages });
                 return;
             }
 
-            var UserJoinedTeams = await _dbContext.TeamMembers
-                .Where(m => m.UserId == sendChatDto.ReceiverId)
-                .ToListAsync();
-
-            bool isUserJoinedProject = false;
-
-            foreach (var UserJoinedTeam in UserJoinedTeams)
-            {
-                if (_dbContext.ProjectTeams.Any(pt => pt.ProjectId == sendChatDto.ProjectId && pt.TeamId == UserJoinedTeam.TeamId))
-                {
-                    isUserJoinedProject = true;
-                    break;
-                }
-            }
-
-            if (!isUserJoinedProject)
-            {
-                await Clients.Caller.SendAsync("ValidationError", new
-                {
-                    ReceiverId = sendChatDto.ReceiverId,
-                    Message = $"User doesn't belong to project {sendChatDto.ProjectId}"
-                });
-                return;
-            }
-
-            SaveChatFilesResults filesChatMessageReults = new();
-
-            if (sendChatDto.ChatUploadedFiles != null && sendChatDto.ChatUploadedFiles.Any())
-            {
-                filesChatMessageReults = await UploadedTaskFiles(sendChatDto.ChatUploadedFiles);
-
-                if (filesChatMessageReults.FailedChatMessageFiles.Count() == sendChatDto.ChatUploadedFiles.Count())
-                {
-                    await Clients.Caller.SendAsync("ValidationError", new
-                    {
-                        ReceiverId = sendChatDto.ReceiverId,
-                        Message = "All uploaded files are empty"
-                    });
-                    return;
-                }
-            }
-
-            var isReceiverOnline = await _dbContext.UserConnections.AnyAsync(u => u.UserId == sendChatDto.ReceiverId);
-
-            var chatMessage = _mapper.Map<ChatMessage>(sendChatDto);
-            chatMessage.SenderId = senderId;
-            chatMessage.ChatFiles = filesChatMessageReults.UploadedChatMessageFiles;
-
-            chatMessage.MessageReadReceipts.Add(new MessageReadReceipt
-            {
-                UserId = sendChatDto.ReceiverId,
-                MessageStatus = isReceiverOnline ? Message_Status.Delivered : Message_Status.Sent
-            });
-
-            await _dbContext.ChatMessages.AddAsync(chatMessage);
-            await _dbContext.SaveChangesAsync();
-
-            if (filesChatMessageReults.FailedChatMessageFiles.Any())
-                await Clients.Caller.SendAsync("FilesUploadFailed", new
-                {
-                    MessageId = chatMessage.Id,
-                    FailedFiles = filesChatMessageReults.FailedChatMessageFiles
-                });
-
-            await Clients.User(sendChatDto.ReceiverId).SendAsync("NewMessage", new
+            await Clients.User(dto.ReceiverId).SendAsync("NewMessage", new
             {
                 SenderId = senderId,
-                MessageId = chatMessage.Id,
-                Message = sendChatDto.Content,
+                MessageId = result.Data,
+                Message = dto.Content
             });
         }
 
