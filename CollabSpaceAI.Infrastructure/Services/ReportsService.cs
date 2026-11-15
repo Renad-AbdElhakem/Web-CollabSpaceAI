@@ -70,6 +70,7 @@ namespace CollabSpaceAI.Infrastructure.Services
             var now = DateTime.UtcNow;
 
             return tasks
+                .Where(t => !string.IsNullOrEmpty(t.AssignedToId))
                 .GroupBy(t => t.AssignedToId)
                 .Select(group =>
                 {
@@ -78,10 +79,14 @@ namespace CollabSpaceAI.Infrastructure.Services
                     int completed = group.Count(t =>
                         t.Status == Task_Status.Completed);
 
+                    var member = group
+                        .FirstOrDefault(t => t.AssignedTo != null)
+                        ?.AssignedTo;
+
                     return new MemberProductivityDto
                     {
-                        UserId = group.Key,
-                        UserName = group.First().AssignedTo?.UserName ?? "Unassigned",
+                        UserId = group.Key!,
+                        UserName = member?.UserName ?? "Unknown User",
 
                         TotalTasks = total,
                         CompletedTasks = completed,
@@ -93,8 +98,7 @@ namespace CollabSpaceAI.Infrastructure.Services
                             t.Status != Task_Status.Completed &&
                             t.EndDate < now),
 
-                        CompletionRate = CalculateRate(
-                            completed, total)
+                        CompletionRate = CalculateRate(completed, total)
                     };
                 })
                 .OrderByDescending(x => x.CompletionRate)
