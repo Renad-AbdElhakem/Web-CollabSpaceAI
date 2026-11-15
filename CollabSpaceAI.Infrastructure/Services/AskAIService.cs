@@ -119,7 +119,7 @@ namespace CollabSpaceAI.Infrastructure.Services
                     $"  Deadline: {task.EndDate:yyyy-MM-dd}");
 
                 contextBuilder.AppendLine(
-                    $"  Assigned To: {task.AssignedTo?.UserName ?? "Not Assigned"}");
+                    $"  Assigned To: {task.AssignedTo?.UserName ?? "Unassigned"}");
 
                 contextBuilder.AppendLine(
                     $"  Is Overdue: {isOverdue}");
