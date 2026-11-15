@@ -26,7 +26,7 @@ namespace CollabSpaceAI.Infrastructure.Services.ChatService
             _chatFileService = chatFileService;
         }
 
-        public async Task<GeneralResponse<int?>> SaveMessageAsync(string senderId,SendChatMessageDto dto, List<IFormFile>? files = null,
+        public async Task<GeneralResponse<int?>> SaveMessageAsync(string senderId, SendChatMessageDto dto, List<IFormFile>? files = null,
             SaveChatFilesResults? filesResults = null)
         {
             filesResults ??= new SaveChatFilesResults();
@@ -35,18 +35,22 @@ namespace CollabSpaceAI.Infrastructure.Services.ChatService
             if (string.IsNullOrWhiteSpace(dto.Content) && !hasFiles)
                 return GeneralResponse<int?>.Fail(new List<string> { "Message must contain text or at least one file" });
 
+            var isSenderInProject = await _dbContext.TeamMembers.AnyAsync(m =>m.UserId == senderId &&
+                   _dbContext.ProjectTeams.Any(pt => pt.ProjectId == dto.ProjectId && pt.TeamId == m.TeamId));
+
+
             var isUserJoinedProject = await _dbContext.TeamMembers.AnyAsync(m =>
                 m.UserId == dto.ReceiverId &&
                 _dbContext.ProjectTeams.Any(pt => pt.ProjectId == dto.ProjectId && pt.TeamId == m.TeamId));
 
-            if (!isUserJoinedProject)
-                return GeneralResponse<int?>.Fail(new List<string> { $"User doesn't belong to project {dto.ProjectId}" });
+            if (!isSenderInProject || !isUserJoinedProject)
+                return GeneralResponse<int?>.Fail(new List<string>{ "Sender or receiver does not belong to this project." });
 
-         
+
             if (hasFiles)
             {
                 var filesResponse = await _chatFileService.SaveFilesAsync(files!);
-                if (!filesResponse.IsSuccess)   
+                if (!filesResponse.IsSuccess)
                     return GeneralResponse<int?>.Fail(filesResponse.ErrorMessages);
 
                 filesResults.FailedChatMessageFiles = filesResponse.Data.FailedChatMessageFiles;
