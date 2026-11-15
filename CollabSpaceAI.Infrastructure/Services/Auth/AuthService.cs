@@ -30,6 +30,8 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
             if (existingEmail != null)
                 return (false, new[] { "Email is already registered." });
 
+            var isFirstUser = !await userManager.Users.AnyAsync();
+
             var user = new ApplicationUser
             {
                 FullName = registerDto.FullName,
@@ -39,7 +41,8 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
                 JobTitle = registerDto.JobTitle,
                 YearsOfExperience = registerDto.YearsOfExperience,
                 ProfilePictureUrl = registerDto.ProfilePictureUrl,
-                Role = UserRole.TeamMember
+                Role = isFirstUser ? UserRole.Admin : UserRole.TeamMember,
+                CreatedAt = DateTime.UtcNow
             };
 
             var result = await userManager.CreateAsync(user, registerDto.Password);

@@ -33,7 +33,7 @@ namespace CollabSpaceAI.Infrastructure.Services.Profile
                 })
                 .ToListAsync();
 
-            var tasksQuery = context.TaskItems.Where(t => t.AssignedToId == userId && !t.IsDeleted);
+            var tasksQuery = context.TaskItems.AsNoTracking().Where(t => t.AssignedToId == userId && !t.IsDeleted);
 
             var totalTasks = await tasksQuery.CountAsync();
 
