@@ -119,9 +119,17 @@ namespace CollabSpaceAI.Infrastructure.Services.Profile
                 return (false, "User not found.");
 
             var result = await userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
-           
+
             if (!result.Succeeded)
                 return (false, string.Join(" ", result.Errors.Select(e => e.Description)));
+
+            user.RefreshToken = string.Empty;
+            user.RefreshTokenExpireTime = null;
+
+            var updateResult = await userManager.UpdateAsync(user);
+
+            if (!updateResult.Succeeded)
+                return (false, "Password was changed, but the session could not be cleared.");
 
             return (true, "Password changed successfully.");
         }

@@ -13,15 +13,18 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
         private readonly ITokenService tokenService;
         private readonly IConfiguration configuration;
         private readonly ILogger<AuthService> logger;
+        private readonly IEmailService emailService;
 
-        public AuthService(UserManager<ApplicationUser> _userManager, ITokenService _tokenService, IConfiguration _configuration, ILogger<AuthService> _logger)
+        public AuthService(UserManager<ApplicationUser> _userManager, ITokenService _tokenService, IConfiguration _configuration,
+                           ILogger<AuthService> _logger, IEmailService _emailService)
         {
             userManager = _userManager;
             tokenService = _tokenService;
             configuration = _configuration;
             logger = _logger;
+            emailService = _emailService;
         }
-      
+
         // Register
         public async Task<(bool Succeeded, IEnumerable<string> Errors)> RegisterAsync(RegisterDto registerDto)
         {
@@ -52,7 +55,7 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
 
             return (true, Enumerable.Empty<string>());
         }
-      
+
         // Login
         public async Task<TokenDto?> LoginAsync(LoginDto loginDto)
         {
@@ -105,7 +108,18 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
 
             var token = await userManager.GeneratePasswordResetTokenAsync(user);
 
-            logger.LogInformation("Password reset token for {Email}: {Token}", user.Email, token);
+            var resetPasswordUrl = configuration["Frontend:ResetPasswordUrl"];
+
+            var resetLink = $"{resetPasswordUrl}?email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(token)}";
+
+            var body = $@"
+                <h2>Reset Your Password</h2>
+                <p>Hello {user.FullName},</p>
+                <p>Click the link below to reset your password:</p>
+                <a href='{resetLink}'>Reset Password</a>
+             ";
+
+            await emailService.SendEmailAsync(user.Email!, "Reset Your Password", body);
         }
 
         // Reset Password

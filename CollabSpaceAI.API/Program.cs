@@ -10,6 +10,7 @@ using CollabSpaceAI.Infrastructure.Services;
 using CollabSpaceAI.Infrastructure.Services.Auth;
 using CollabSpaceAI.Infrastructure.Services.Profile;
 using CollabSpaceAI.Infrastructure.Services.TaskServices;
+using CollabSpaceAI.Infrastructure.Settings;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -25,6 +26,9 @@ using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+builder.Services.Configure<MailSettings>(
+    builder.Configuration.GetSection("MailSettings"));
 
 builder.Services.AddControllers().AddJsonOptions(options =>
     {
@@ -146,7 +150,7 @@ builder.Services.AddRateLimiter(options =>
 // Services
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-//builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<AdminSeeder>();
