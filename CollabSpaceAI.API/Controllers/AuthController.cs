@@ -78,7 +78,7 @@ namespace CollabSpaceAI.API.Controllers
         {
             await authService.ForgotPasswordAsync(dto);
 
-            return Ok(new { message = "If the email exists, a reset code has been sent." });
+            return Ok(new { message = "If the email exists, a password reset link has been sent." });
         }
 
         // POST api/Auth/Reset_Password
