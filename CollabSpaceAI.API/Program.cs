@@ -133,7 +133,8 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // Application Services
 builder.Services.AddScoped<IMeetingService, MeetingService>();
-
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 builder.Services.AddSignalR();
 
 var app = builder.Build();
@@ -159,7 +160,7 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapHub<ChatMessageHub>("/ChatMessage");
 app.MapControllers();
+app.MapHub<ChatMessageHub>("/ChatMessage");
 
 app.Run();

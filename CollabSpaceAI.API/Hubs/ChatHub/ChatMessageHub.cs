@@ -22,10 +22,10 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
         private readonly IChatService _chatService;
         private readonly IMapper _mapper;
 
-        public ChatMessageHub(CollabSpaceAIDbContext dbContext, IChatService chatService,IMapper mapper)
+        public ChatMessageHub(CollabSpaceAIDbContext dbContext, IChatService chatService, IMapper mapper)
         {
             _dbContext = dbContext;
-           _chatService = chatService;
+            _chatService = chatService;
             _mapper = mapper;
         }
 
@@ -92,40 +92,62 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
         [HubMethodName("readchat")]
         public async Task ReadChat(string userId, int projectId, int page = 1, int pageSize = 20)
         {
-            var currentUserId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var currentUserId = Context.User!.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (page < 1) page = 1;
             if (pageSize < 1 || pageSize > 50) pageSize = 20;
 
-            var messages = await _dbContext.ChatMessages
-                .Where(m => m.ProjectId == projectId &&
-                    m.MessageReadReceipts.Any(rec =>
-                        (rec.UserId == userId && m.SenderId == currentUserId) ||
-                        (rec.UserId == currentUserId && m.SenderId == userId)))
-                .OrderByDescending(m => m.SendDate)
-                .ThenByDescending(m => m.Id)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(m => new ChatMessageDto
-                {
-                    Id = m.Id,
-                    Content = m.Content,
-                    SenderId = m.SenderId,
-                    SendDate = m.SendDate,
-                    Status = m.MessageReadReceipts.Select(r => r.MessageStatus).FirstOrDefault(),
-                    ReadAt = m.MessageReadReceipts.Select(r => r.ReadAt).FirstOrDefault(),
-                    Files = m.ChatFiles.Select(f => new ChatFileDto
-                    {
-                        Id = f.Id,
-                        Name = f.Name,
-                        Path = f.Path,
-                        Size = f.Size,
-                        UploadAt = f.UploadAt
-                    }).ToList()
-                })
-                .ToListAsync();
 
-            await Clients.Caller.SendAsync("UserChat", messages);
+            var messages = await _dbContext.ChatMessages
+                   .Where(c => c.ProjectId == projectId &&
+            ((c.SenderId == currentUserId && c.MessageReadReceipts.Any(r => r.UserId == userId)) ||
+             (c.SenderId == userId && c.MessageReadReceipts.Any(r => r.UserId == currentUserId))))
+                    .Include(m => m.MessageReadReceipts)
+                    .Include(f => f.ChatFiles)
+                    .OrderByDescending(m => m.SendDate)
+                    .ThenByDescending(m => m.Id)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .OrderBy(m => m.SendDate)
+                    .ThenBy(m => m.Id)
+                    .ToListAsync();
+
+            var messagesDto = messages.Select(m => new ChatMessageDto
+            {
+                Id = m.Id,
+                Content = m.Content,
+                SenderId = m.SenderId,
+                SendDate = m.SendDate,
+                Status = m.SenderId == currentUserId
+                    ? m.MessageReadReceipts
+                        .Where(r => r.UserId == userId)
+                        .Select(r => r.MessageStatus)
+                        .FirstOrDefault()
+                    : null,
+                ReadAt = m.SenderId == currentUserId
+                ? m.MessageReadReceipts
+                    .Where(r => r.UserId == userId)
+                    .Select(r => r.ReadAt)
+                    .FirstOrDefault()
+                : null,
+                Files = m.ChatFiles.Select(f => new ChatFileDto
+                {
+                    Id = f.Id,
+                    Name = f.Name,
+                    Path = f.Path,
+                    Size = f.Size,
+                    UploadAt = f.UploadAt
+                }).ToList()
+            }).ToList();
+
+            messages.SelectMany(r => r.MessageReadReceipts)
+                .Where(r => r.UserId == currentUserId && r.MessageStatus != Message_Status.Read)
+                .ToList()
+                .ForEach(r => { r.MessageStatus = Message_Status.Read; r.ReadAt = DateTime.UtcNow; });
+
+            await _dbContext.SaveChangesAsync();
+
+            await Clients.Caller.SendAsync("UserChat", messagesDto);
         }
 
         [HubMethodName("getchats")]
@@ -133,7 +155,7 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
         {
             var currentUserId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-           
+
             var myMessages = await _dbContext.ChatMessages
                 .Where(m => m.ProjectId == projectId &&
                     (m.SenderId == currentUserId ||
@@ -150,7 +172,7 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
                 })
                 .ToListAsync();
 
-          
+
             var lastPerUser = myMessages
                 .GroupBy(m => m.OtherUserId)
                 .Select(g => g.First())
@@ -161,7 +183,7 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
                 .Where(u => ids.Contains(u.Id))
                 .ToDictionaryAsync(u => u.Id, u => u.UserName);
 
-           
+
             var unread = await _dbContext.MessageReadReceipts
                 .Where(r => r.UserId == currentUserId &&
                             r.MessageStatus != Message_Status.Read &&
@@ -203,43 +225,6 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
 
             await base.OnDisconnectedAsync(exception);
         }
-
-
-
-        private async Task<SaveChatFilesResults> UploadedTaskFiles(List<IFormFile> files)
-        {
-            var tasksFolderPath = Path.Combine(Directory.GetCurrentDirectory(), "ChatMessageFilesFolder");
-            Directory.CreateDirectory(tasksFolderPath);
-
-            List<string> failedFiles = new();
-            List<ChatFile> uploadedFiles = new();
-            foreach (var item in files)
-            {
-                if (item.Length == 0)
-                {
-                    failedFiles.Add($"Failed fileName : {item.FileName} reason:File is empty");
-                    continue;
-                }
-
-                var uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(item.FileName)}";
-                var filePath = Path.Combine(tasksFolderPath, uniqueFileName);
-                using var stream = new FileStream(filePath, FileMode.Create);
-                await item.CopyToAsync(stream);
-
-                var taskfile = new ChatFile
-                {
-                    Name = item.FileName,
-                    Path = filePath,
-                    Size = item.Length,
-
-                };
-
-                uploadedFiles.Add(taskfile);
-            }
-            return new SaveChatFilesResults { FailedChatMessageFiles = failedFiles, UploadedChatMessageFiles = uploadedFiles };
-        }
-
-
 
     }
 }
