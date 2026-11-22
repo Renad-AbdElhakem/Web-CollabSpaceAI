@@ -136,7 +136,14 @@ builder.Services.AddScoped<IMeetingService, MeetingService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddSignalR();
-
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("dev", policy => policy
+        .SetIsOriginAllowed(_ => true)  
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials());           
+});
 var app = builder.Build();
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
@@ -156,7 +163,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseCors("dev");
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -50,29 +50,6 @@ namespace CollabSpaceAI.API.Hubs.ChatHub
             });
         }
 
-        //[HubMethodName("Readmessage")]
-        //public async Task ReadMessage(int messageId)
-        //{
-        //    var userId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        //    var message = await _dbContext.MessageReadReceipts.Include(cm => cm.Message)
-        //                 .FirstOrDefaultAsync(m => m.MessageId == messageId && m.UserId == userId);
-
-        //    if (message == null) return;
-
-        //    message.ReadAt = DateTime.UtcNow;
-        //    message.MessageStatus = Message_Status.Read;
-
-        //    _dbContext.Update(message);
-        //    await _dbContext.SaveChangesAsync();
-
-        //    await Clients.User(message.Message.SenderId).SendAsync("MessageRead", new
-        //    {
-        //        MessageId = messageId,
-        //        ReaderId = userId,
-        //        ReadAt = message.ReadAt
-        //    });
-        //}
         [HubMethodName("onlineusers")]
         public async Task OnlineUsers()
         {
