@@ -1,39 +1,26 @@
 using CollabSpaceAI.API.Hubs.ChatHub;
 using CollabSpaceAI.API.Middlewares;
-using CollabSpaceAI.API.Middlewares;
 using CollabSpaceAI.Application.AutoMappers.ChatMessageAutoMapper;
-using CollabSpaceAI.API.Middlewares;
-using CollabSpaceAI.Application.Interfaces;
-using CollabSpaceAI.API.Middlewares;
 using CollabSpaceAI.Application.AutoMappers.TaskAutoMaper;
 using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Application.Interfaces.Auth;
 using CollabSpaceAI.Application.Interfaces.IChatServices;
-using CollabSpaceAI.Application.Interfaces;
-using CollabSpaceAI.Application.Interfaces.Auth;
 using CollabSpaceAI.Application.Interfaces.TaskService;
 using CollabSpaceAI.Domain.Entities.App;
-using CollabSpaceAI.Domain.Entities.App;
 using CollabSpaceAI.Infrastructure.Data;
-using CollabSpaceAI.Infrastructure.Data;
-using CollabSpaceAI.Infrastructure.Data;
-using CollabSpaceAI.Infrastructure.Services;
 using CollabSpaceAI.Infrastructure.Seeding;
 using CollabSpaceAI.Infrastructure.Services;
 using CollabSpaceAI.Infrastructure.Services.Auth;
 using CollabSpaceAI.Infrastructure.Services.ChatService;
-using CollabSpaceAI.Infrastructure.Services.TaskServices;
-using FluentValidation;
 using CollabSpaceAI.Infrastructure.Services.Profile;
 using CollabSpaceAI.Infrastructure.Services.TaskServices;
 using CollabSpaceAI.Infrastructure.Settings;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Reflection;
@@ -245,25 +232,8 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
 builder.Services.AddScoped<IReportsService, ReportsService>();
 
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = 429;
-    options.AddFixedWindowLimiter("FixedPolicy", limiter =>
-    {
-        limiter.PermitLimit = 5;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.QueueLimit = 0;
-        limiter.QueueProcessingOrder =
-        QueueProcessingOrder.OldestFirst;
-        limiter.AutoReplenishment = true;
-    });
-});
-
-
 var app = builder.Build();
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
-
-app.UseMiddleware<GlobalExceptionMiddleware>();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -272,19 +242,16 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "CollabSpace AI API v1");
+    c.RoutePrefix = string.Empty; // يجعل Swagger يفتح مباشرة على رابط الموقع الرئيسي collabspaceai.runasp.net
+});
 
 app.UseHttpsRedirection();
 app.UseCors("dev");
 app.UseStaticFiles();
-
-app.UseRouting();
 
 app.UseRouting();
 
@@ -293,8 +260,6 @@ app.UseRateLimiter();
 app.UseAuthentication();
 
 app.UseAuthorization();
-
-app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHub<ChatMessageHub>("/ChatMessage");

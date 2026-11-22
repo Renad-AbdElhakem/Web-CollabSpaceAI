@@ -12,8 +12,6 @@ namespace CollabSpaceAI.Infrastructure.Services
         private readonly IAIService _aiService;
         private readonly IUserRepository _userRepository;
 
-        public AskAIService(IProjectRepository projectRepository,IAIService aiService,IUserRepository userRepository)
-
         public AskAIService(
             IProjectRepository projectRepository,
             IAIService aiService,
@@ -52,29 +50,16 @@ namespace CollabSpaceAI.Infrastructure.Services
                     "Project not found.");
             }
 
-            var user = await _userRepository
-                .GetByIdAsync(currentUserId);
-
-
-
             var user = await _userRepository.GetByIdAsync(currentUserId);
             if (user == null || !user.IsActive || user.IsDeleted)
             {
                 throw new UnauthorizedAccessException("User not found or inactive.");
             }
             bool isAdmin = user.Role == UserRole.Admin;
-            if (user == null || !user.IsActive || user.IsDeleted)
-            {
-                throw new UnauthorizedAccessException(
-                    "User not found or inactive.");
-            }
 
             bool isProjectMember = project.ProjectTeams
                 .Any(pt => pt.Team.TeamMembers
                     .Any(tm => tm.UserId == currentUserId));
-
-            if (!isAdmin && !isProjectMember)
-            bool isAdmin = user.Role == UserRole.Admin;
 
             if (!isAdmin && !isProjectMember)
             {
@@ -128,7 +113,6 @@ namespace CollabSpaceAI.Infrastructure.Services
                 contextBuilder.AppendLine(
                     $"  Deadline: {task.EndDate:yyyy-MM-dd}");
 
-                contextBuilder.AppendLine($"  Assigned To: {task.AssignedTo?.UserName ?? "Unassigned"}");
                 contextBuilder.AppendLine(
                     $"  Assigned To: {task.AssignedTo?.UserName ?? "Unassigned"}");
 
