@@ -24,7 +24,7 @@ namespace CollabSpaceAI.Infrastructure.Services
             _aiService = aiService;
         }
 
-        public async Task<MeetingSummaryResponseDto> GenerateSummaryAsync(int meetingId,GenerateMeetingSummaryDto dto,string currentUserId)
+        public async Task<MeetingSummaryResponseDto> GenerateSummaryAsync(int meetingId, GenerateMeetingSummaryDto dto, string currentUserId)
         {
 
             if (dto == null || string.IsNullOrWhiteSpace(dto.Notes))

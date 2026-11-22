@@ -1,4 +1,9 @@
-﻿
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
 using CollabSpaceAI.Application.DTOs.Reports;
 using CollabSpaceAI.Application.Interfaces;
 using CollabSpaceAI.Domain.Enums;
@@ -14,8 +19,7 @@ namespace CollabSpaceAI.Infrastructure.Services
             _reportsRepository = reportsRepository;
         }
 
-        public async Task<List<TeamProductivityDto>>
-            GetTeamProductivityAsync(string currentUserId)
+        public async Task<List<TeamProductivityDto>> GetTeamProductivityAsync(string currentUserId)
         {
             ValidateUser(currentUserId);
 
@@ -56,8 +60,7 @@ namespace CollabSpaceAI.Infrastructure.Services
                 .ToList();
         }
 
-        public async Task<List<MemberProductivityDto>>
-            GetMemberProductivityAsync(string currentUserId)
+        public async Task<List<MemberProductivityDto>> GetMemberProductivityAsync(string currentUserId)
         {
             ValidateUser(currentUserId);
 
@@ -67,6 +70,7 @@ namespace CollabSpaceAI.Infrastructure.Services
             var now = DateTime.UtcNow;
 
             return tasks
+                .Where(t => !string.IsNullOrEmpty(t.AssignedToId))
                 .GroupBy(t => t.AssignedToId)
                 .Select(group =>
                 {
@@ -75,12 +79,14 @@ namespace CollabSpaceAI.Infrastructure.Services
                     int completed = group.Count(t =>
                         t.Status == Task_Status.Completed);
 
+                    var member = group
+                        .FirstOrDefault(t => t.AssignedTo != null)
+                        ?.AssignedTo;
+
                     return new MemberProductivityDto
                     {
-                        UserId = group.Key,
-                        UserName =
-                            group.First().AssignedTo.UserName
-                            ?? group.Key,
+                        UserId = group.Key!,
+                        UserName = member?.UserName ?? "Unknown User",
 
                         TotalTasks = total,
                         CompletedTasks = completed,
@@ -92,16 +98,14 @@ namespace CollabSpaceAI.Infrastructure.Services
                             t.Status != Task_Status.Completed &&
                             t.EndDate < now),
 
-                        CompletionRate = CalculateRate(
-                            completed, total)
+                        CompletionRate = CalculateRate(completed, total)
                     };
                 })
                 .OrderByDescending(x => x.CompletionRate)
                 .ToList();
         }
 
-        private static double CalculateRate(
-            int completed, int total)
+        private static double CalculateRate(int completed, int total)
         {
             if (total == 0)
                 return 0;
@@ -114,8 +118,7 @@ namespace CollabSpaceAI.Infrastructure.Services
         {
             if (string.IsNullOrWhiteSpace(currentUserId))
             {
-                throw new UnauthorizedAccessException(
-                    "User is not authenticated.");
+                throw new UnauthorizedAccessException("User is not authenticated.");
             }
         }
     }

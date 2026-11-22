@@ -1,15 +1,18 @@
 ﻿
-using System.Security.Claims;
 using CollabSpaceAI.Application.DTOs.AI;
 using CollabSpaceAI.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Claims;
 
 namespace CollabSpaceAI.API.Controllers
 {
     [ApiController]
     [Route("api/ai")]
     [Authorize]
+    [EnableRateLimiting("FixedPolicy")]
+
     public class AskAIController : ControllerBase
     {
         private readonly IAskAIService _askAIService;
