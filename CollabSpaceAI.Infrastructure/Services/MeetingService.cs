@@ -259,5 +259,6 @@ namespace CollabSpaceAI.Infrastructure.Services
             meeting.Status = MeetingStatus.Rescheduled;
             await _unitOfWork.SaveChangesAsync();
         }
+
     }
 }

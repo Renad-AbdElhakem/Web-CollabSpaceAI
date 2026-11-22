@@ -40,6 +40,7 @@ namespace CollabSpaceAI.API.Middlewares
                 KeyNotFoundException => StatusCodes.Status404NotFound,
                 UnauthorizedAccessException => StatusCodes.Status403Forbidden,
                 InvalidOperationException => StatusCodes.Status409Conflict,
+                HttpRequestException => StatusCodes.Status502BadGateway,
                 _ => StatusCodes.Status500InternalServerError
             };
 

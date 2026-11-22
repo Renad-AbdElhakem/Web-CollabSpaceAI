@@ -171,6 +171,30 @@ builder.Services.AddScoped<ITeamService, TeamService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IProjectFileService, ProjectFileService>();
 
+
+
+builder.Services.AddScoped<IAIMeetingSummaryService,AIMeetingSummaryService>();
+
+
+
+if (builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue<bool>("AI:UseMock"))
+{
+    builder.Services.AddScoped<IAIService, MockAIService>();
+}
+else
+{
+    builder.Services.AddHttpClient<IAIService, OpenAIService>();
+}
+
+
+// Ask AI Widget
+builder.Services.AddScoped<IAskAIService, AskAIService>();
+
+// Productivity Reports
+builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
+builder.Services.AddScoped<IReportsService, ReportsService>();
+
 var app = builder.Build();
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 

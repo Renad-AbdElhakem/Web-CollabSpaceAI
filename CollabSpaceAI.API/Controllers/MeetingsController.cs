@@ -1,5 +1,4 @@
-﻿
-using CollabSpaceAI.Application.DTOs.Meetings;
+﻿using CollabSpaceAI.Application.DTOs.Meetings;
 using CollabSpaceAI.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

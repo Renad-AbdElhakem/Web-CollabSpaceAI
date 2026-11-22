@@ -9,5 +9,7 @@ namespace CollabSpaceAI.Application.Interfaces
         Task CancelMeetingAsync(int meetingId, string currentUserId);
         Task RescheduleMeetingAsync(int meetingId, RescheduleMeetingDto dto, string currentUserId);
 
+
+
     }
 }
