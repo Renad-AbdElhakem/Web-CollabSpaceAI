@@ -1,5 +1,6 @@
 ﻿using CollabSpaceAI.Application.DTOs.Meetings;
 using CollabSpaceAI.Application.Interfaces;
+using CollabSpaceAI.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -96,5 +97,50 @@ namespace CollabSpaceAI.API.Controllers
 
             return Ok("Meeting rescheduled successfully.");
         }
+
+        [HttpPatch("{meetingId}/status")]
+        public async Task<IActionResult> UpdateMeetingStatus(int meetingId, [FromQuery] MeetingStatus status)
+        {
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(currentUserId)) return Unauthorized("User is not authenticated.");
+            await _meetingService.UpdateMeetingStatusAsync(meetingId, status, currentUserId);
+            return Ok(new { message = $"Meeting status updated to {status}." });
+        }
+
+
+
+        [HttpGet("{meetingId}")]
+        public async Task<IActionResult> GetMeetingById(int meetingId)
+        {
+            var currentUserId =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(currentUserId))
+                return Unauthorized();
+
+            var meeting = await _meetingService
+                .GetMeetingByIdAsync(meetingId, currentUserId);
+
+            if (meeting == null)
+                return NotFound("Meeting not found.");
+
+            return Ok(meeting);
+        }
+
+        [HttpGet("project/{projectId}")]
+        public async Task<IActionResult> GetProjectMeetings(int projectId)
+        {
+            var currentUserId =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(currentUserId))
+                return Unauthorized();
+
+            var meetings = await _meetingService
+                .GetProjectMeetingsAsync(projectId, currentUserId);
+
+            return Ok(meetings);
+        }
+
     }
 }
