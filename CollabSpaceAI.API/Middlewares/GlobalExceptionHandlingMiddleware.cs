@@ -51,7 +51,8 @@ namespace CollabSpaceAI.API.Middlewares
             var response = new
             {
                 StatusCode = statusCode,
-                Message = statusCode == 500 ? "An unexpected error occurred." : exception.Message
+                Message = exception.Message,
+                Details = exception.InnerException?.Message
             };
 
             await context.Response.WriteAsJsonAsync(response);
