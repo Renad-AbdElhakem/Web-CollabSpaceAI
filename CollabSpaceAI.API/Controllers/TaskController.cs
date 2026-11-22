@@ -12,7 +12,7 @@ namespace CollabSpaceAI.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
- //   [Authorize]
+    [Authorize]
     public class TaskController : ControllerBase
     {
         private readonly ITaskService _taskService;
@@ -107,16 +107,18 @@ namespace CollabSpaceAI.API.Controllers
         }
 
         [HttpPatch("Complete/{taskId}")]
-        public async Task<IActionResult> CompleteTask(int taskId, [FromQuery] string updatedBy)
+        public async Task<IActionResult> CompleteTask(int taskId, [FromQuery] string? updatedBy = null)
         {
-            var result = await _taskService.CompleteTaskAsync(taskId, updatedBy);
+            var user = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? updatedBy ?? "System";
+            var result = await _taskService.CompleteTaskAsync(taskId, user);
             return result.IsSuccess ? Ok(result) : NotFound(result.ErrorMessages);
         }
 
         [HttpDelete("{taskId}")]
-        public async Task<IActionResult> DeleteTask(int taskId, [FromQuery] string deletedBy)
+        public async Task<IActionResult> DeleteTask(int taskId, [FromQuery] string? deletedBy = null)
         {
-            var result = await _taskService.DeleteTaskAsync(taskId, deletedBy);
+            var user = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? deletedBy ?? "System";
+            var result = await _taskService.DeleteTaskAsync(taskId, user);
             return result.IsSuccess ? Ok(result) : NotFound(result.ErrorMessages);
         }
 
