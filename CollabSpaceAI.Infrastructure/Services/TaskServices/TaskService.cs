@@ -97,16 +97,16 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
                 }
 
                 var uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(item.FileName)}";
-                var filePath = Path.Combine(tasksFolderPath, uniqueFileName);
-                using var stream = new FileStream(filePath, FileMode.Create);
+                var fullDiskPath = Path.Combine(tasksFolderPath, uniqueFileName);
+                using var stream = new FileStream(fullDiskPath, FileMode.Create);
                 await item.CopyToAsync(stream);
-
+              
+                var relativePath = Path.Combine("TasksFolder", uniqueFileName).Replace("\\", "/");
                 var taskfile = new TaskFile
                 {
                     Name = item.FileName,
-                    Path = filePath,
-                    Size = item.Length,
-
+                    Path = relativePath, 
+                    Size = item.Length
                 };
 
                 uploadedFiles.Add(taskfile);
@@ -212,7 +212,7 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
         public async Task<GeneralResponse<TaskItemDto>?> GetByIdAsync(int taskId)
         {
             var task = await _dbContext.TaskItems.Include(f => f.Files)
-                .FirstOrDefaultAsync(t => t.Id == taskId);
+                .FirstOrDefaultAsync(t => t.Id == taskId && !t.IsDeleted);
             if (task is null)
                 return GeneralResponse<TaskItemDto>.Fail(new List<string> { $"Task with id {taskId} not found" });
 
@@ -224,7 +224,7 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
 
         public async Task<List<TaskItemDto>> GetAllAsync()
         {
-            var tasks = await _dbContext.TaskItems.Include(f => f.Files).ToListAsync();
+            var tasks = await _dbContext.TaskItems.Where(t => !t.IsDeleted).Include(f => f.Files).ToListAsync();
             var mappedtaskFiles = _mapper.Map<List<TaskItemDto>>(tasks);
 
             int mappedCount = -1;
@@ -273,6 +273,17 @@ namespace CollabSpaceAI.Infrastructure.Services.TaskServices
             await _dbContext.SaveChangesAsync();
 
             return GeneralResponse<string>.Success("File Deleted Successfully");
+        }
+        public async Task<GeneralResponse<string>> DeleteTaskAsync(int taskId, string deletedBy)
+        {
+            var task = await _dbContext.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId && !t.IsDeleted);
+            if (task == null)
+                return GeneralResponse<string>.Fail(new List<string> { "Task not found." });
+            task.IsDeleted = true;
+            task.DeletedAt = DateTime.UtcNow;
+            task.DeletedBy = deletedBy;
+            await _dbContext.SaveChangesAsync();
+            return GeneralResponse<string>.Success("Task deleted successfully.");
         }
     }
 }

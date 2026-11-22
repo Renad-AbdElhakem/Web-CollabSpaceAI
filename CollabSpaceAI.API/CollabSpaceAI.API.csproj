@@ -32,7 +32,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Hubs\" />
     <Folder Include="Middlewares\" />
     <Folder Include="TasksFolder\" />
   </ItemGroup>

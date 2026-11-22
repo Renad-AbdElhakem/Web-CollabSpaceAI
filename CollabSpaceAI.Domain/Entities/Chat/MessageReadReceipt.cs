@@ -3,7 +3,8 @@
     public class MessageReadReceipt
     {
         public int Id { get; set; }
-        public DateTime ReadAt { get; set; }= DateTime.UtcNow;
+        public DateTime? ReadAt { get; set; }
+        public Message_Status MessageStatus { get; set; }
         public int MessageId { get; set; }
         public ChatMessage Message { get; set; } = null!;
 
