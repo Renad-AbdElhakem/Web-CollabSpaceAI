@@ -45,6 +45,8 @@ namespace CollabSpaceAI.Infrastructure.Services.Auth
                 YearsOfExperience = registerDto.YearsOfExperience,
                 ProfilePictureUrl = registerDto.ProfilePictureUrl,
                 Role = isFirstUser ? UserRole.Admin : UserRole.TeamMember,
+                RefreshToken = string.Empty,
+                RefreshTokenExpireTime = DateTime.UtcNow,
                 CreatedAt = DateTime.UtcNow
             };
 
